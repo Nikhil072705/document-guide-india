@@ -1,8 +1,13 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import { FileText, Shield, CheckCircle2 } from "lucide-react";
+import { useLanguage } from "@/context/language-context";
 
 export function Footer() {
+  const { t } = useLanguage();
+
   return (
     <footer className="border-t border-slate-200 bg-slate-900 text-slate-300">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
@@ -14,23 +19,22 @@ export function Footer() {
                 <FileText className="h-4 w-4 text-amber-400" />
               </div>
               <span className="font-bold text-white text-base">
-                DocumentGuide <span className="text-amber-400 font-semibold text-xs">INDIA</span>
+                {t.brand.name} <span className="text-amber-400 font-semibold text-xs">{t.brand.india.toUpperCase()}</span>
               </span>
             </div>
             <p className="text-xs text-slate-400 leading-relaxed">
-              Empowering Indian citizens with clear, pre-verified document checklists,
-              step-by-step processes, official fee schedules, and direct links to official government portals.
+              {t.footer.desc}
             </p>
             <div className="flex items-center gap-2 text-xs text-slate-400 pt-1">
               <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>Know what you need before you go.</span>
+              <span>{t.brand.verifiedGuidance}</span>
             </div>
           </div>
 
           {/* Core Services */}
           <div>
             <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-200 mb-4">
-              Core Services
+              {t.footer.coreServices}
             </h4>
             <ul className="space-y-2.5 text-xs text-slate-400">
               <li>
@@ -58,18 +62,13 @@ export function Footer() {
                   Voter ID (EPIC Card / Form 6)
                 </Link>
               </li>
-              <li>
-                <Link href="/services" className="text-amber-400 hover:text-amber-300 font-medium">
-                  View all 10 MVP services →
-                </Link>
-              </li>
             </ul>
           </div>
 
           {/* Transparency & Integrity */}
           <div>
             <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-200 mb-4">
-              Trust & Transparency
+              {t.footer.trustStandards}
             </h4>
             <ul className="space-y-2.5 text-xs text-slate-400">
               <li>
@@ -94,7 +93,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/admin" className="hover:text-white transition-colors text-slate-500">
-                  Admin Verification Portal
+                  {t.nav.adminPortal}
                 </Link>
               </li>
             </ul>
@@ -105,15 +104,11 @@ export function Footer() {
             <div className="flex items-center gap-2 mb-2 text-amber-400">
               <Shield className="w-4 h-4" />
               <h4 className="text-xs font-semibold tracking-wide uppercase">
-                Notice to Citizens
+                {t.footer.citizenNoticeTitle}
               </h4>
             </div>
             <p className="text-[11px] text-slate-300 leading-relaxed mb-3">
-              DocumentGuide India is an independent educational guidance platform. It is{" "}
-              <strong className="text-white">NOT a government entity</strong>, nor does it represent or partner with any government department.
-            </p>
-            <p className="text-[11px] text-slate-400 leading-relaxed">
-              Fees, rules, and procedures are subject to official regulatory amendments. Always confirm on official government portals before submitting your applications.
+              {t.footer.citizenNoticeBody}
             </p>
           </div>
         </div>
@@ -121,7 +116,7 @@ export function Footer() {
         {/* Bottom bar */}
         <div className="mt-12 pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <p>
-            © 2026 DocumentGuide India. Independent civic utility platform.
+            © 2026 {t.brand.name} {t.brand.india}. {t.footer.rightsReserved}
           </p>
           <div className="flex items-center gap-6">
             <Link href="/about" className="hover:text-slate-300">

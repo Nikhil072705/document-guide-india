@@ -19,10 +19,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { TrustBadge } from "@/components/ui/trust-badge";
 import { MVP_SERVICES } from "@/lib/sample-services";
+import { useLanguage } from "@/context/language-context";
+import { QuestionnaireModal } from "@/components/questionnaire/questionnaire-modal";
 
 export default function HomePage() {
   const router = useRouter();
+  const { language, t } = useLanguage();
   const [searchQuery, setSearchQuery] = useState("");
+  const [activeQuestionnaireServiceId, setActiveQuestionnaireServiceId] = useState<string | null>(null);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,24 +41,29 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col min-h-screen">
+      {/* Questionnaire Modal Integration */}
+      <QuestionnaireModal
+        serviceId={activeQuestionnaireServiceId}
+        onClose={() => setActiveQuestionnaireServiceId(null)}
+      />
+
       {/* Hero Section */}
       <section className="relative bg-gradient-to-b from-slate-100/80 via-white to-slate-50 border-b border-slate-200/80 pt-16 pb-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center space-y-6">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-xs">
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span>Zero-Guesswork Document Readiness for Indian Citizens</span>
+            <span>{t.hero.badge}</span>
           </div>
 
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-950 tracking-tight leading-tight">
-            Know what you need <br />
+            {t.hero.headlinePart1} <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-900 via-indigo-900 to-amber-700">
-              before you go.
+              {t.hero.headlineHighlight}
             </span>
           </h1>
 
           <p className="text-lg sm:text-xl text-slate-700 max-w-2xl mx-auto leading-relaxed">
-            Never arrive at a government office or portal missing a photocopy, photo,
-            or eligibility proof. Find verified requirements, real government fees, and official links in seconds.
+            {t.hero.subtitle}
           </p>
 
           {/* Search Bar Form */}
@@ -70,19 +79,19 @@ export default function HomePage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="What do you want to apply for? (e.g. Passport, PAN Card, DL...)"
+                placeholder={t.hero.searchPlaceholder}
                 className="w-full px-3 py-3 text-slate-900 placeholder-slate-400 text-base bg-transparent focus:outline-none"
                 aria-label="Search government services"
               />
-              <Button type="submit" size="lg" className="rounded-xl px-5 sm:px-7 shrink-0">
-                <span>Find My Documents</span>
+              <Button type="submit" size="lg" className="rounded-xl px-5 sm:px-7 shrink-0 cursor-pointer">
+                <span>{t.hero.searchButton}</span>
               </Button>
             </div>
           </form>
 
           {/* Popular Quick Suggestions */}
           <div className="pt-2 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-700">
-            <span className="font-medium text-slate-800">Popular:</span>
+            <span className="font-medium text-slate-800">{t.hero.popularLabel}</span>
             {["PAN Card", "Passport", "Driving Licence", "Aadhaar Update", "Voter ID", "Income Certificate"].map(
               (term) => (
                 <button
@@ -104,15 +113,17 @@ export default function HomePage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-4">
           <div>
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-950 tracking-tight">
-              Popular Government Services
+              {language === "hi" ? "लोकप्रिय सरकारी सेवाएं" : "Popular Government Services"}
             </h2>
             <p className="text-slate-600 text-sm mt-1">
-              Select a service to start your personalized document checklist.
+              {language === "hi"
+                ? "अपनी स्थिति के अनुसार व्यक्तिगत दस्तावेज़ चेकलिस्ट शुरू करने के लिए कोई सेवा चुनें।"
+                : "Select a service to start your personalized document checklist."}
             </p>
           </div>
           <Link href="/services">
             <Button variant="outline" className="gap-2">
-              <span>View All 10 Services</span>
+              <span>{language === "hi" ? "सभी 10 सेवाएं देखें" : "View All 10 Services"}</span>
               <ArrowRight className="w-4 h-4" />
             </Button>
           </Link>
@@ -146,13 +157,13 @@ export default function HomePage() {
                 </div>
                 <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-100 text-xs space-y-1">
                   <div className="flex justify-between text-slate-700">
-                    <span>Govt Fee:</span>
+                    <span>{t.servicesPage.govtFee}</span>
                     <span className="font-semibold text-slate-900">
-                      {service.fees.governmentFee === 0 ? "Free (₹0)" : `₹${service.fees.governmentFee}`}
+                      {service.fees.governmentFee === 0 ? t.servicesPage.free : `₹${service.fees.governmentFee}`}
                     </span>
                   </div>
                   <div className="flex justify-between text-slate-700">
-                    <span>Expected Timeline:</span>
+                    <span>{t.servicesPage.expectedTimeline}</span>
                     <span className="font-medium text-slate-900 truncate max-w-[180px]">
                       {service.processingTimeNote.split(".")[0]}
                     </span>
@@ -161,12 +172,14 @@ export default function HomePage() {
               </CardContent>
 
               <CardFooter className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
-                <Link href={`/services#${service.slug}`} className="w-full">
-                  <Button variant="default" className="w-full justify-between">
-                    <span>View Requirements</span>
-                    <ArrowRight className="w-4 h-4 ml-1" />
-                  </Button>
-                </Link>
+                <Button
+                  variant="default"
+                  onClick={() => setActiveQuestionnaireServiceId(service.id)}
+                  className="w-full justify-between cursor-pointer"
+                >
+                  <span>{t.servicesPage.startQuestionnaire}</span>
+                  <ArrowRight className="w-4 h-4 ml-1" />
+                </Button>
               </CardFooter>
             </Card>
           ))}
@@ -178,10 +191,12 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto">
           <div className="text-center max-w-3xl mx-auto mb-12">
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-950 tracking-tight">
-              How DocumentGuide Works
+              {language === "hi" ? "दस्तावेज़ गाइड कैसे काम करता है" : "How DocumentGuide Works"}
             </h2>
             <p className="text-slate-600 text-sm mt-2">
-              We replace static, confusing PDF lists with intelligent, step-by-step guidance tailored to your specific case.
+              {language === "hi"
+                ? "हम स्थिर और भ्रामक पीडीएफ सूचियों को आपकी विशिष्ट स्थिति के अनुसार सरल, व्यक्तिगत मार्गदर्शन से बदलते हैं।"
+                : "We replace static, confusing PDF lists with intelligent, step-by-step guidance tailored to your specific case."}
             </p>
           </div>
 
@@ -189,32 +204,42 @@ export default function HomePage() {
             {[
               {
                 step: "01",
-                title: "Choose Service",
-                desc: "Search from verified central & state government services.",
+                titleEn: "Choose Service",
+                titleHi: "सेवा चुनें",
+                descEn: "Search from verified central & state government services.",
+                descHi: "सत्यापित केंद्रीय और राज्य सरकारी सेवाओं में से चुनें।",
                 icon: Search,
               },
               {
                 step: "02",
-                title: "Answer Questions",
-                desc: "Tell us your scenario (e.g. New vs Reprint, Physical vs e-PAN).",
+                titleEn: "Answer Questions",
+                titleHi: "सरल प्रश्न",
+                descEn: "Tell us your scenario (e.g. New vs Reprint, Physical vs e-PAN).",
+                descHi: "अपनी स्थिति बताएं (जैसे नया या सुधार, भौतिक या ई-पैन)।",
                 icon: ListFilter,
               },
               {
                 step: "03",
-                title: "Personalized List",
-                desc: "Receive exact documents, photo sizes, and original requirements.",
+                titleEn: "Personalized List",
+                titleHi: "सटीक चेकलिस्ट",
+                descEn: "Receive exact documents, photo sizes, and original requirements.",
+                descHi: "सटीक दस्तावेज़, फोटो का आकार और मूल प्रतियों की जानकारी पाएं।",
                 icon: FileCheck2,
               },
               {
                 step: "04",
-                title: "Track Readiness",
-                desc: "Mark what you have, and find how to obtain missing items.",
+                titleEn: "Track Readiness",
+                titleHi: "तैयारी ट्रैक करें",
+                descEn: "Mark what you have, and find how to obtain missing items.",
+                descHi: "जो दस्तावेज़ हैं उन्हें चिह्नित करें, और छूटे हुए दस्तावेज़ पाने के तरीके जानें।",
                 icon: CheckCircle,
               },
               {
                 step: "05",
-                title: "Apply Officially",
-                desc: "Proceed directly to the official government portal with confidence.",
+                titleEn: "Apply Officially",
+                titleHi: "आधिकारिक आवेदन",
+                descEn: "Proceed directly to the official government portal with confidence.",
+                descHi: "पूरी तैयारी के साथ सीधे आधिकारिक सरकारी पोर्टल पर जाएं।",
                 icon: ExternalLink,
               },
             ].map((item) => {
@@ -231,8 +256,12 @@ export default function HomePage() {
                         <Icon className="w-4 h-4 text-amber-400" />
                       </div>
                     </div>
-                    <h3 className="font-semibold text-slate-900 text-base">{item.title}</h3>
-                    <p className="text-xs text-slate-600 leading-relaxed">{item.desc}</p>
+                    <h3 className="font-semibold text-slate-900 text-base">
+                      {language === "hi" ? item.titleHi : item.titleEn}
+                    </h3>
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      {language === "hi" ? item.descHi : item.descEn}
+                    </p>
                   </div>
                 </div>
               );
@@ -245,10 +274,12 @@ export default function HomePage() {
       <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
         <div className="text-center max-w-3xl mx-auto mb-12">
           <h2 className="text-2xl sm:text-3xl font-bold text-slate-950 tracking-tight">
-            Why Indian Citizens Rely on Us
+            {language === "hi" ? "भारतीय नागरिक हम पर क्यों भरोसा करते हैं" : "Why Indian Citizens Rely on Us"}
           </h2>
           <p className="text-slate-600 text-sm mt-2">
-            No advertisements, no document storage, no fake claims. Just clean, verified civic clarity.
+            {language === "hi"
+              ? "कोई विज्ञापन नहीं, कोई दस्तावेज़ भंडारण नहीं, कोई झूठे दावे नहीं। केवल स्पष्ट और सत्यापित नागरिक मार्गदर्शन।"
+              : "No advertisements, no document storage, no fake claims. Just clean, verified civic clarity."}
           </p>
         </div>
 
@@ -257,10 +288,13 @@ export default function HomePage() {
             <div className="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center border border-emerald-200">
               <CheckCircle className="w-5 h-5 text-emerald-600" />
             </div>
-            <h3 className="font-bold text-slate-900 text-lg">Personalized, Not Static</h3>
+            <h3 className="font-bold text-slate-900 text-lg">
+              {language === "hi" ? "व्यक्तिगत, न कि स्थिर सूची" : "Personalized, Not Static"}
+            </h3>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Rules vary if you are a minor, senior citizen, renewing, or changing address.
-              Our conditional questionnaire surfaces only what applies to you.
+              {language === "hi"
+                ? "नियम उम्र, नवीनीकरण या पते के अनुसार बदलते हैं। हमारी प्रश्नावली केवल वही दिखाती है जो आपकी स्थिति पर लागू होता है।"
+                : "Rules vary if you are a minor, renewing, or changing address. Our questionnaire surfaces only what applies to you."}
             </p>
           </div>
 
@@ -268,10 +302,13 @@ export default function HomePage() {
             <div className="w-10 h-10 rounded-lg bg-blue-50 text-blue-800 flex items-center justify-center border border-blue-200">
               <ShieldCheck className="w-5 h-5 text-blue-600" />
             </div>
-            <h3 className="font-bold text-slate-900 text-lg">100% Sourced from Official Portals</h3>
+            <h3 className="font-bold text-slate-900 text-lg">
+              {language === "hi" ? "100% आधिकारिक पोर्टलों से सत्यापित" : "100% Sourced from Official Portals"}
+            </h3>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Every fee, document requirement, and timeline is cross-referenced with government gazettes,
-              circulars, and official portals with verified timestamps.
+              {language === "hi"
+                ? "प्रत्येक शुल्क, दस्तावेज़ आवश्यकता और समय-सीमा सरकारी राजपत्रों और आधिकारिक पोर्टलों से सत्यापित की जाती है।"
+                : "Every fee, document requirement, and timeline is cross-referenced with government gazettes and official portals."}
             </p>
           </div>
 
@@ -279,10 +316,13 @@ export default function HomePage() {
             <div className="w-10 h-10 rounded-lg bg-amber-50 text-amber-800 flex items-center justify-center border border-amber-200">
               <AlertTriangle className="w-5 h-5 text-amber-600" />
             </div>
-            <h3 className="font-bold text-slate-900 text-lg">Zero Document Storage</h3>
+            <h3 className="font-bold text-slate-900 text-lg">
+              {language === "hi" ? "शून्य दस्तावेज़ भंडारण (गोपनीयता)" : "Zero Document Storage (Privacy)"}
+            </h3>
             <p className="text-sm text-slate-600 leading-relaxed">
-              We never ask for or store your Aadhaar number, PAN card, or passwords.
-              Track your readiness locally in guest mode with zero privacy risks.
+              {language === "hi"
+                ? "हम कभी भी आपका आधार नंबर, पैन विवरण या पासवर्ड नहीं मांगते या संग्रहीत करते। शून्य गोपनीयता जोखिम।"
+                : "We never ask for or store your Aadhaar number, PAN card, or passwords. Zero privacy risks."}
             </p>
           </div>
         </div>
@@ -294,19 +334,20 @@ export default function HomePage() {
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 bg-slate-800 text-amber-400 px-3 py-1 rounded-full text-xs font-semibold">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Coming in Phase 7: GuideBot AI</span>
+              <span>{language === "hi" ? "गाइडबॉट एआई सहायक (चरण 7)" : "Coming in Phase 7: GuideBot AI"}</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
-              Unsure what applies in your situation?
+              {language === "hi" ? "क्या आप अपनी स्थिति के बारे में सुनिश्चित नहीं हैं?" : "Unsure what applies in your situation?"}
             </h2>
             <p className="text-sm text-slate-300 max-w-xl leading-relaxed">
-              Our upcoming RAG-powered GuideBot will answer citizen questions strictly
-              grounded in verified government gazettes and rules — with complete source citations and zero hallucinations.
+              {language === "hi"
+                ? "हमारा आगामी गाइडबॉट एआई सरकारी राजपत्रों और नियमों के आधार पर बिना किसी भ्रम के आपके प्रश्नों का उत्तर देगा।"
+                : "Our upcoming RAG-powered GuideBot will answer citizen questions strictly grounded in verified government gazettes and rules — with complete source citations."}
             </p>
           </div>
           <Link href="/services">
-            <Button size="lg" className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-6 shrink-0">
-              Explore Verified Services Now
+            <Button size="lg" className="bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold px-6 shrink-0 cursor-pointer">
+              {language === "hi" ? "सत्यापित सेवाएं देखें" : "Explore Verified Services Now"}
             </Button>
           </Link>
         </div>

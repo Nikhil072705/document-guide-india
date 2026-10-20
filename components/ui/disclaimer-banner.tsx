@@ -1,7 +1,12 @@
+"use client";
+
 import React from "react";
 import { Info } from "lucide-react";
+import { useLanguage } from "@/context/language-context";
 
 export function DisclaimerBanner() {
+  const { t } = useLanguage();
+
   return (
     <aside
       aria-label="Platform Disclaimer"
@@ -11,17 +16,19 @@ export function DisclaimerBanner() {
         <div className="flex items-center gap-2">
           <Info className="w-4 h-4 text-amber-700 shrink-0" aria-hidden="true" />
           <p className="leading-snug">
-            <strong className="font-semibold">Independent Guidance Notice:</strong>{" "}
-            DocumentGuide India is a citizen assistance platform and is{" "}
-            <span className="underline decoration-amber-400 font-medium">not affiliated with any government agency</span>.
-            Always cross-check final requirements on the linked official government portal.
+            <strong className="font-semibold">{t.disclaimerBanner.noticeLabel}</strong>{" "}
+            {t.disclaimerBanner.text}{" "}
+            <span className="underline decoration-amber-400 font-medium">
+              {t.disclaimerBanner.notAffiliated}
+            </span>{" "}
+            {t.disclaimerBanner.verifyText}
           </p>
         </div>
         <a
           href="/about#disclaimer"
           className="shrink-0 text-amber-800 font-medium hover:underline text-[11px] hidden sm:inline-block"
         >
-          Read Policy →
+          {t.disclaimerBanner.readPolicy}
         </a>
       </div>
     </aside>

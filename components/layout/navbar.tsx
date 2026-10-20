@@ -3,9 +3,9 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/context/language-context";
 import {
   FileText,
   Menu,
@@ -18,11 +18,14 @@ import {
 export function Navbar() {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [currentLang, setCurrentLang] = useState<"en" | "hi">("en");
+  const { language, toggleLanguage, t } = useLanguage();
 
-  const toggleLanguage = () => {
-    setCurrentLang((prev) => (prev === "en" ? "hi" : "en"));
-  };
+  const navItems = [
+    { label: t.nav.home, href: "/" },
+    { label: t.nav.services, href: "/services" },
+    { label: t.nav.howItWorks, href: "/#how-it-works" },
+    { label: t.nav.about, href: "/about" },
+  ];
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200 bg-white/95 backdrop-blur-md">
@@ -37,20 +40,20 @@ export function Navbar() {
           </div>
           <div className="flex flex-col">
             <span className="font-bold text-slate-900 text-base leading-tight tracking-tight flex items-center gap-1.5">
-              DocumentGuide
+              {t.brand.name}
               <span className="text-[11px] font-semibold uppercase tracking-wider bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded border border-slate-200">
-                India
+                {t.brand.india}
               </span>
             </span>
             <span className="text-[10px] text-slate-700 font-medium leading-none">
-              Verified Citizen Service Guidance
+              {t.brand.tagline}
             </span>
           </div>
         </Link>
 
         {/* Desktop Navigation */}
         <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
-          {siteConfig.navItems.map((item) => {
+          {navItems.map((item) => {
             const isActive = pathname === item.href;
             return (
               <Link
@@ -71,28 +74,28 @@ export function Navbar() {
 
         {/* Action Controls & Language */}
         <div className="hidden md:flex items-center gap-3">
-          {/* Language Selector */}
+          {/* Language Selector Button */}
           <button
             type="button"
             onClick={toggleLanguage}
-            className="flex items-center gap-1.5 text-xs font-medium text-slate-700 hover:text-slate-900 border border-slate-200 rounded-md px-2.5 py-1.5 hover:bg-slate-50 transition-colors cursor-pointer"
-            title="Switch Language (English / हिन्दी)"
+            className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 hover:text-slate-950 border-2 border-slate-300 rounded-lg px-3 py-1.5 hover:bg-slate-100 transition-all cursor-pointer shadow-xs"
+            title="Switch Language / भाषा बदलें"
             aria-label="Switch Language"
           >
-            <Languages className="w-3.5 h-3.5 text-slate-500" />
-            <span>{currentLang === "en" ? "English" : "हिन्दी"}</span>
+            <Languages className="w-4 h-4 text-amber-600" />
+            <span className="font-bold">{language === "en" ? "हिन्दी" : "English"}</span>
           </button>
 
           {/* Search CTA */}
           <Link href="/services">
             <Button variant="outline" size="sm" className="gap-1.5 text-slate-700">
               <Search className="w-3.5 h-3.5" />
-              <span>Search Services</span>
+              <span>{t.nav.searchServices}</span>
             </Button>
           </Link>
 
           {/* Admin link */}
-          <Link href="/admin" title="Admin Portal" aria-label="Admin Portal">
+          <Link href="/admin" title={t.nav.adminPortal} aria-label={t.nav.adminPortal}>
             <Button variant="ghost" size="icon" className="text-slate-400 hover:text-slate-700">
               <Lock className="w-4 h-4" />
             </Button>
@@ -104,10 +107,10 @@ export function Navbar() {
           <button
             type="button"
             onClick={toggleLanguage}
-            className="text-xs font-semibold px-2 py-1 border border-slate-200 rounded text-slate-700"
+            className="text-xs font-bold px-2.5 py-1 border-2 border-slate-300 rounded-md text-slate-800 bg-slate-50"
             aria-label="Toggle language"
           >
-            {currentLang === "en" ? "EN" : "HI"}
+            {language === "en" ? "हिन्दी" : "EN"}
           </button>
           <button
             type="button"
@@ -125,7 +128,7 @@ export function Navbar() {
       {mobileMenuOpen && (
         <div className="md:hidden border-b border-slate-200 bg-white px-4 pt-2 pb-6 space-y-3">
           <nav className="flex flex-col space-y-1">
-            {siteConfig.navItems.map((item) => (
+            {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -145,7 +148,7 @@ export function Navbar() {
               onClick={() => setMobileMenuOpen(false)}
               className="px-3 py-2 text-sm text-slate-500 hover:text-slate-800 flex items-center gap-2"
             >
-              <Lock className="w-4 h-4" /> Admin Portal
+              <Lock className="w-4 h-4" /> {t.nav.adminPortal}
             </Link>
           </nav>
 
@@ -153,7 +156,7 @@ export function Navbar() {
             <Link href="/services" onClick={() => setMobileMenuOpen(false)}>
               <Button className="w-full justify-center">
                 <Search className="w-4 h-4 mr-2" />
-                Find My Documents
+                {t.nav.findMyDocuments}
               </Button>
             </Link>
           </div>

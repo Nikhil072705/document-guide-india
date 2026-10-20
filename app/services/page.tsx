@@ -17,8 +17,11 @@ import { SourceBadge } from "@/components/ui/source-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { siteConfig } from "@/config/site";
+import { useLanguage } from "@/context/language-context";
+import { QuestionnaireModal } from "@/components/questionnaire/questionnaire-modal";
 
 function ServicesContent() {
+  const { language, t } = useLanguage();
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get("q") || "";
 
@@ -26,10 +29,23 @@ function ServicesContent() {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedScope, setSelectedScope] = useState<string>("all");
   const [selectedState, setSelectedState] = useState<string>("all");
+  const [activeQuestionnaireServiceId, setActiveQuestionnaireServiceId] = useState<string | null>(null);
 
   const categories = [
-    { id: "all", label: "All Services" },
-    ...siteConfig.categories,
+    { id: "all", label: t.servicesPage.allServices },
+    ...siteConfig.categories.map((c) => ({
+      ...c,
+      label:
+        language === "hi"
+          ? {
+              identity: "पहचान व नागरिकता",
+              travel: "यात्रा व पासपोर्ट",
+              transport: "ड्राइविंग व परिवहन",
+              certificates: "नागरिक प्रमाण पत्र",
+              elections: "चुनाव व मतदान",
+            }[c.id] || c.label
+          : c.label,
+    })),
   ];
 
   const filteredServices = useMemo(() => {
@@ -71,14 +87,19 @@ function ServicesContent() {
 
   return (
     <div className="py-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full space-y-8">
+      {/* Questionnaire Modal Integration */}
+      <QuestionnaireModal
+        serviceId={activeQuestionnaireServiceId}
+        onClose={() => setActiveQuestionnaireServiceId(null)}
+      />
+
       {/* Header */}
       <div className="border-b border-slate-200 pb-6">
         <h1 className="text-3xl font-extrabold text-slate-950 tracking-tight">
-          Government Services & Document Directory
+          {t.servicesPage.title}
         </h1>
         <p className="text-slate-600 text-sm mt-1 max-w-3xl">
-          Browse our curated catalog of verified Indian central and state government services.
-          Select any service to generate your custom conditional document checklist.
+          {t.servicesPage.subtitle}
         </p>
       </div>
 
@@ -91,15 +112,15 @@ function ServicesContent() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by service name, abbreviation (PAN, DL, EPIC, PCC) or document name..."
+            placeholder={t.servicesPage.searchPlaceholder}
             className="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-lg text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-slate-900 focus:border-transparent transition-all"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery("")}
-              className="absolute right-3 top-2.5 text-xs text-slate-400 hover:text-slate-700 bg-slate-200 hover:bg-slate-300 px-2 py-0.5 rounded"
+              className="absolute right-3 top-2.5 text-xs text-slate-400 hover:text-slate-700 bg-slate-200 hover:bg-slate-300 px-2 py-0.5 rounded cursor-pointer"
             >
-              Clear
+              {t.servicesPage.clear}
             </button>
           )}
         </div>
@@ -135,10 +156,10 @@ function ServicesContent() {
                 className="bg-slate-50 border border-slate-300 rounded-md px-2.5 py-1 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
                 aria-label="Filter by administrative scope"
               >
-                <option value="all">All Administrative Scopes</option>
-                <option value="CENTRAL">Central Jurisdiction</option>
-                <option value="STATE">State / UT Jurisdiction</option>
-                <option value="CONCURRENT">Concurrent</option>
+                <option value="all">{t.servicesPage.allScopes}</option>
+                <option value="CENTRAL">{t.servicesPage.central}</option>
+                <option value="STATE">{t.servicesPage.state}</option>
+                <option value="CONCURRENT">{t.servicesPage.concurrent}</option>
               </select>
             </div>
 
@@ -150,7 +171,7 @@ function ServicesContent() {
                 className="bg-slate-50 border border-slate-300 rounded-md px-2.5 py-1 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-900"
                 aria-label="Filter by state"
               >
-                <option value="all">All States & UTs (All India)</option>
+                <option value="all">{t.servicesPage.allStates}</option>
                 <option value="delhi">Delhi NCT</option>
                 <option value="maharashtra">Maharashtra</option>
                 <option value="karnataka">Karnataka</option>
@@ -165,17 +186,17 @@ function ServicesContent() {
       {/* Results Count & Status indicator */}
       <div className="flex items-center justify-between text-xs text-slate-700">
         <p>
-          Showing <span className="font-semibold text-slate-900">{filteredServices.length}</span>{" "}
-          verified services {searchQuery && `matching "${searchQuery}"`}
+          {t.servicesPage.showing} <span className="font-semibold text-slate-900">{filteredServices.length}</span>{" "}
+          {language === "hi" ? "सत्यापित सेवाएं" : "verified services"} {searchQuery && `matching "${searchQuery}"`}
         </p>
         <div className="flex items-center gap-3">
           <span className="flex items-center gap-1 text-[11px] text-slate-700">
             <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
-            Verified recently
+            {t.servicesPage.verifiedRecently}
           </span>
           <span className="flex items-center gap-1 text-[11px] text-slate-700">
             <span className="w-2 h-2 rounded-full bg-amber-500 inline-block" />
-            Review due
+            {t.servicesPage.reviewDue}
           </span>
         </div>
       </div>
@@ -184,9 +205,11 @@ function ServicesContent() {
       {filteredServices.length === 0 ? (
         <div className="bg-white border border-slate-200 rounded-xl p-12 text-center space-y-3">
           <AlertCircle className="w-10 h-10 text-slate-400 mx-auto" />
-          <h3 className="text-base font-semibold text-slate-950">No matching services found</h3>
+          <h3 className="text-base font-semibold text-slate-950">{t.servicesPage.noResults}</h3>
           <p className="text-sm text-slate-700 max-w-md mx-auto">
-            We couldn&apos;t find any service matching your search. In Phase 1 we focus on the initial 10 core MVP services.
+            {language === "hi"
+              ? "आपकी खोज से मेल खाती कोई सेवा नहीं मिली। कृपया फ़िल्टर रीसेट करें।"
+              : "We couldn't find any service matching your search. Try resetting your search filters."}
           </p>
           <Button
             variant="outline"
@@ -197,7 +220,7 @@ function ServicesContent() {
               setSelectedScope("all");
             }}
           >
-            Reset Filters
+            {t.servicesPage.resetFilters}
           </Button>
         </div>
       ) : (
@@ -241,7 +264,7 @@ function ServicesContent() {
                 <div className="bg-slate-50 rounded-lg p-3 border border-slate-100 space-y-1.5">
                   <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wide flex items-center gap-1">
                     <FileCheck2 className="w-3.5 h-3.5 text-slate-500" />
-                    Key Requirements at a glance:
+                    {t.servicesPage.keyRequirements}
                   </span>
                   <ul className="text-xs text-slate-700 space-y-1">
                     {service.requirementsSummary.slice(0, 3).map((req, i) => (
@@ -256,13 +279,13 @@ function ServicesContent() {
                 {/* Fees and Processing Time */}
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div className="border border-slate-200 rounded-md p-2 bg-white">
-                    <span className="text-slate-700 text-[11px] block">Government Fee</span>
+                    <span className="text-slate-700 text-[11px] block">{t.servicesPage.govtFee}</span>
                     <span className="font-bold text-slate-950 text-sm">
-                      {service.fees.governmentFee === 0 ? "Free (₹0)" : `₹${service.fees.governmentFee}`}
+                      {service.fees.governmentFee === 0 ? t.servicesPage.free : `₹${service.fees.governmentFee}`}
                     </span>
                   </div>
                   <div className="border border-slate-200 rounded-md p-2 bg-white">
-                    <span className="text-slate-700 text-[11px] block">Expected Timeline</span>
+                    <span className="text-slate-700 text-[11px] block">{t.servicesPage.expectedTimeline}</span>
                     <span className="font-medium text-slate-950 text-xs truncate block" title={service.processingTimeNote}>
                       {service.processingTimeNote.split(".")[0]}
                     </span>
@@ -282,17 +305,18 @@ function ServicesContent() {
                   rel="noopener noreferrer"
                   className="text-xs text-blue-800 hover:text-blue-900 font-semibold inline-flex items-center gap-1"
                 >
-                  <span>Official Portal</span>
+                  <span>{t.servicesPage.officialPortal}</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
 
+                {/* Interactive Questionnaire Button */}
                 <Button
                   size="sm"
-                  onClick={() => alert(`Starting checklist engine for ${service.name}. Conditional questionnaire engine will be linked in Phase 3!`)}
-                  className="gap-1.5 bg-slate-900 text-white hover:bg-slate-800 text-xs font-semibold"
+                  onClick={() => setActiveQuestionnaireServiceId(service.id)}
+                  className="gap-1.5 bg-slate-900 text-white hover:bg-slate-800 text-xs font-semibold cursor-pointer shadow-xs"
                 >
                   <FileCheck2 className="w-3.5 h-3.5" />
-                  <span>Start Checklist Questionnaire</span>
+                  <span>{t.servicesPage.startQuestionnaire}</span>
                 </Button>
               </CardFooter>
             </Card>
