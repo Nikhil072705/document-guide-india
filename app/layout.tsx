@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/footer";
 import { DisclaimerBanner } from "@/components/ui/disclaimer-banner";
 import { siteConfig } from "@/config/site";
 import { LanguageProvider } from "@/context/language-context";
+import { GuideBotWidget } from "@/components/chat/guidebot-widget";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -61,6 +62,7 @@ export default function RootLayout({
           <DisclaimerBanner />
           <Navbar />
           <main className="flex-1">{children}</main>
+          <GuideBotWidget />
           <Footer />
         </LanguageProvider>
       </body>
