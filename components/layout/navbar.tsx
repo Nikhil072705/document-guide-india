@@ -1,0 +1,164 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { siteConfig } from "@/config/site";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import {
+  FileText,
+  Menu,
+  X,
+  Languages,
+  Search,
+  Lock,
+} from "lucide-react";
+
+export function Navbar() {
+  const pathname = usePathname();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [currentLang, setCurrentLang] = useState<"en" | "hi">("en");
+
+  const toggleLanguage = () => {
+    setCurrentLang((prev) => (prev === "en" ? "hi" : "en"));
+  };
+
+  return (
+    <header className="sticky top-0 z-50 w-full border-b border-slate-200 bg-white/95 backdrop-blur-md">
+      <div className="max-w-7xl mx-auto flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
+        {/* Brand Identity */}
+        <Link
+          href="/"
+          className="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 rounded-lg p-1"
+        >
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-white shadow-xs">
+            <FileText className="h-5 w-5 text-amber-400" />
+          </div>
+          <div className="flex flex-col">
+            <span className="font-bold text-slate-900 text-base leading-tight tracking-tight flex items-center gap-1.5">
+              DocumentGuide
+              <span className="text-[11px] font-semibold uppercase tracking-wider bg-slate-100 text-slate-700 px-1.5 py-0.5 rounded border border-slate-200">
+                India
+              </span>
+            </span>
+            <span className="text-[10px] text-slate-700 font-medium leading-none">
+              Verified Citizen Service Guidance
+            </span>
+          </div>
+        </Link>
+
+        {/* Desktop Navigation */}
+        <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
+          {siteConfig.navItems.map((item) => {
+            const isActive = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "px-3.5 py-2 text-sm font-medium rounded-md transition-colors",
+                  isActive
+                    ? "text-slate-900 bg-slate-100 font-semibold"
+                    : "text-slate-700 hover:text-slate-900 hover:bg-slate-50"
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Action Controls & Language */}
+        <div className="hidden md:flex items-center gap-3">
+          {/* Language Selector */}
+          <button
+            type="button"
+            onClick={toggleLanguage}
+            className="flex items-center gap-1.5 text-xs font-medium text-slate-700 hover:text-slate-900 border border-slate-200 rounded-md px-2.5 py-1.5 hover:bg-slate-50 transition-colors cursor-pointer"
+            title="Switch Language (English / हिन्दी)"
+            aria-label="Switch Language"
+          >
+            <Languages className="w-3.5 h-3.5 text-slate-500" />
+            <span>{currentLang === "en" ? "English" : "हिन्दी"}</span>
+          </button>
+
+          {/* Search CTA */}
+          <Link href="/services">
+            <Button variant="outline" size="sm" className="gap-1.5 text-slate-700">
+              <Search className="w-3.5 h-3.5" />
+              <span>Search Services</span>
+            </Button>
+          </Link>
+
+          {/* Admin link */}
+          <Link href="/admin" title="Admin Portal" aria-label="Admin Portal">
+            <Button variant="ghost" size="icon" className="text-slate-400 hover:text-slate-700">
+              <Lock className="w-4 h-4" />
+            </Button>
+          </Link>
+        </div>
+
+        {/* Mobile Menu Toggle Button */}
+        <div className="flex md:hidden items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleLanguage}
+            className="text-xs font-semibold px-2 py-1 border border-slate-200 rounded text-slate-700"
+            aria-label="Toggle language"
+          >
+            {currentLang === "en" ? "EN" : "HI"}
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="p-2 rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900"
+            aria-expanded={mobileMenuOpen}
+            aria-label="Toggle navigation menu"
+          >
+            {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Drawer */}
+      {mobileMenuOpen && (
+        <div className="md:hidden border-b border-slate-200 bg-white px-4 pt-2 pb-6 space-y-3">
+          <nav className="flex flex-col space-y-1">
+            {siteConfig.navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className={cn(
+                  "px-3 py-2 text-base font-medium rounded-md",
+                  pathname === item.href
+                    ? "bg-slate-100 text-slate-900 font-semibold"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                )}
+              >
+                {item.label}
+              </Link>
+            ))}
+            <Link
+              href="/admin"
+              onClick={() => setMobileMenuOpen(false)}
+              className="px-3 py-2 text-sm text-slate-500 hover:text-slate-800 flex items-center gap-2"
+            >
+              <Lock className="w-4 h-4" /> Admin Portal
+            </Link>
+          </nav>
+
+          <div className="pt-2">
+            <Link href="/services" onClick={() => setMobileMenuOpen(false)}>
+              <Button className="w-full justify-center">
+                <Search className="w-4 h-4 mr-2" />
+                Find My Documents
+              </Button>
+            </Link>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}
