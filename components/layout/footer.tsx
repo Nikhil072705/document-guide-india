@@ -38,27 +38,27 @@ export function Footer() {
             </h4>
             <ul className="space-y-2.5 text-xs text-slate-400">
               <li>
-                <Link href="/services#pan-card" className="hover:text-white transition-colors">
+                <Link href="/services/pan-card" className="hover:text-white transition-colors">
                   PAN Card (New, Instant e-PAN, Reprint)
                 </Link>
               </li>
               <li>
-                <Link href="/services#passport" className="hover:text-white transition-colors">
+                <Link href="/services/passport" className="hover:text-white transition-colors">
                   Indian Passport (Fresh & Re-issue)
                 </Link>
               </li>
               <li>
-                <Link href="/services#aadhaar-update" className="hover:text-white transition-colors">
+                <Link href="/services/aadhaar-update" className="hover:text-white transition-colors">
                   Aadhaar Details & Biometrics Update
                 </Link>
               </li>
               <li>
-                <Link href="/services#driving-licence" className="hover:text-white transition-colors">
+                <Link href="/services/driving-licence" className="hover:text-white transition-colors">
                   Driving Licence & Learner Licence
                 </Link>
               </li>
               <li>
-                <Link href="/services#voter-id" className="hover:text-white transition-colors">
+                <Link href="/services/voter-id" className="hover:text-white transition-colors">
                   Voter ID (EPIC Card / Form 6)
                 </Link>
               </li>

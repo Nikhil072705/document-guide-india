@@ -86,4 +86,24 @@ export interface ServiceItem {
   sources: ServiceSource[];
   commonMistakes: string[];
   requirementsSummary: string[];
+  eligibility?: {
+    minAge?: number;
+    maxAge?: number;
+    citizenship?: string;
+    residency?: string;
+    conditions?: string[];
+  };
+  processSteps?: ProcessStep[];
+  faqs?: Array<{
+    questionEn: string;
+    questionHi: string;
+    answerEn: string;
+    answerHi: string;
+  }>;
+  dependencyLinks?: Array<{
+    documentName: string;
+    serviceSlug: string;
+    serviceName: string;
+    reason: string;
+  }>;
 }

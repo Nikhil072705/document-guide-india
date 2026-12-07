@@ -339,6 +339,7 @@ export function evaluateChecklist(
         items: [
           {
             id: "pan-doc-1",
+            docId: "doc-aadhaar",
             nameEn: "Aadhaar Card",
             nameHi: "आधार कार्ड",
             type: "MANDATORY",
@@ -354,6 +355,7 @@ export function evaluateChecklist(
           },
           {
             id: "pan-doc-2",
+            docId: "doc-aadhaar-mobile",
             nameEn: "Active Mobile Phone linked with Aadhaar",
             nameHi: "आधार से लिंक सक्रिय मोबाइल फोन",
             type: "MANDATORY",
@@ -607,24 +609,24 @@ export function evaluateChecklist(
   }
 
   if (serviceId === "aadhaar-update") {
-    const isAddress = answers["update_field"] === "address_only";
     const isChild = answers["update_field"] === "biometrics_child";
     const isMobile = answers["update_field"] === "mobile_number";
+    const isAddress = answers["update_field"] === "address_only" || (!isChild && !isMobile);
 
     return {
       serviceId,
       serviceNameEn: "Aadhaar Details & Biometrics Update",
       serviceNameHi: "आधार विवरण और बायोमेट्रिक्स अपडेट",
-      scenarioTitleEn: isAddress
-        ? "Online Address Update (Paperless)"
-        : isChild
+      scenarioTitleEn: isChild
         ? "Child Mandatory Biometric Update (Age 5 or 15)"
-        : "In-Person Demographic & Mobile Update",
-      scenarioTitleHi: isAddress
-        ? "ऑनलाइन पता अपडेट (पेपरलेस)"
-        : isChild
+        : isMobile
+        ? "In-Person Demographic & Mobile Update"
+        : "Online Address & Details Update",
+      scenarioTitleHi: isChild
         ? "बच्चों का अनिवार्य बायोमेट्रिक अपडेट (आयु 5 या 15 वर्ष)"
-        : "व्यक्तिगत बायोमेट्रिक व मोबाइल अपडेट",
+        : isMobile
+        ? "व्यक्तिगत बायोमेट्रिक व मोबाइल अपडेट"
+        : "ऑनलाइन पता व विवरण अपडेट",
       governmentFee: isChild ? 0 : 50,
       expectedTimelineEn: "5–15 working days",
       expectedTimelineHi: "5–15 कार्य दिवस",
@@ -632,6 +634,7 @@ export function evaluateChecklist(
       items: [
         {
           id: "aadh-doc-1",
+          docId: "doc-aadhaar",
           nameEn: "Existing 12-Digit Aadhaar Number",
           nameHi: "मौजूदा 12 अंकों का आधार नंबर",
           type: "MANDATORY",
@@ -649,6 +652,7 @@ export function evaluateChecklist(
           ? [
               {
                 id: "aadh-doc-2",
+                docId: "doc-address-proof",
                 nameEn: "Valid Proof of Address (POA)",
                 nameHi: "मान्य पते का प्रमाण (POA)",
                 type: "MANDATORY" as const,
@@ -697,7 +701,494 @@ export function evaluateChecklist(
     };
   }
 
-  // Default fallback for other MVP services
+  if (serviceId === "driving-licence") {
+    const isLearner = answers["dl_stage"] !== "permanent_dl";
+    if (isLearner) {
+      return {
+        serviceId,
+        serviceNameEn: "Driving Licence & Learner Licence",
+        serviceNameHi: "ड्राइविंग लाइसेंस व लर्नर लाइसेंस",
+        scenarioTitleEn: "Learner's Licence (Stage 1 - LLR)",
+        scenarioTitleHi: "लर्नर लाइसेंस (चरण 1 - LLR)",
+        governmentFee: 200,
+        expectedTimelineEn: "Same day to 3 working days (Online test)",
+        expectedTimelineHi: "उसी दिन से 3 कार्य दिवस (ऑनलाइन परीक्षा)",
+        officialPortalUrl: "https://sarathi.parivahan.gov.in",
+        items: [
+          {
+            id: "dl-llr-1",
+            docId: "doc-dob-proof",
+            nameEn: "Proof of Age / Date of Birth",
+            nameHi: "आयु / जन्म तिथि का प्रमाण",
+            type: "MANDATORY",
+            originalRequired: true,
+            photocopyRequired: true,
+            selfAttestationRequired: true,
+            descriptionEn: "Birth certificate, 10th marksheet, or passport proving min age (16 for gearless, 18 for geared).",
+            descriptionHi: "न्यूनतम आयु (बिना गियर 16, गियर सहित 18) सिद्ध करने वाला जन्म प्रमाण पत्र या 10वीं की मार्कशीट।",
+            alternativesEn: ["Birth Certificate", "10th Marksheet / School Certificate", "Passport", "PAN Card"],
+            alternativesHi: ["जन्म प्रमाण पत्र", "10वीं की मार्कशीट", "पासपोर्ट", "पैन कार्ड"],
+            howToObtainEn: "School certificate or Birth Certificate from municipal corporation.",
+            howToObtainHi: "स्कूल प्रमाणपत्र या नगर निगम से जन्म प्रमाण पत्र।",
+          },
+          {
+            id: "dl-llr-2",
+            docId: "doc-address-proof",
+            nameEn: "Proof of Present Residence",
+            nameHi: "वर्तमान निवास का प्रमाण",
+            type: "MANDATORY",
+            originalRequired: true,
+            photocopyRequired: true,
+            selfAttestationRequired: true,
+            descriptionEn: "Valid address proof within local RTO jurisdiction.",
+            descriptionHi: "स्थानीय आरटीओ अधिकार क्षेत्र में वैध निवास का प्रमाण।",
+            alternativesEn: ["Aadhaar Card", "Voter ID Card", "Electricity Bill", "Ration Card", "Rent Agreement"],
+            alternativesHi: ["आधार कार्ड", "वोटर आईडी", "बिजली बिल", "राशन कार्ड", "किराया अनुबंध"],
+            howToObtainEn: "Aadhaar Card or utility bill.",
+            howToObtainHi: "आधार कार्ड या बिजली का बिल।",
+          },
+          {
+            id: "dl-llr-3",
+            docId: "doc-photo",
+            nameEn: "Passport Size Photograph",
+            nameHi: "पासपोर्ट आकार की तस्वीर",
+            type: "BEFORE_APPLYING",
+            originalRequired: true,
+            photocopyRequired: false,
+            selfAttestationRequired: false,
+            descriptionEn: "Clear color photograph uploaded on Sarathi portal.",
+            descriptionHi: "सारथी पोर्टल पर अपलोड करने के लिए स्पष्ट रंगीन फोटो।",
+            alternativesEn: ["Can be synced automatically with Aadhaar e-KYC"],
+            alternativesHi: ["आधार ई-केवाईसी से स्वतः प्राप्त हो सकती है"],
+            howToObtainEn: "Local photo studio or Aadhaar sync.",
+            howToObtainHi: "फोटो स्टूडियो या आधार सिंक।",
+          },
+        ],
+        tipsEn: [
+          "Study the mandatory road sign tutorial on Sarathi before attempting the online test.",
+          "Learner's licence is valid for 6 months across India.",
+        ],
+        tipsHi: [
+          "ऑनलाइन परीक्षा देने से पहले सारथी पोर्टल पर सड़क सुरक्षा ट्यूटोरियल अवश्य देखें।",
+          "लर्नर लाइसेंस पूरे भारत में 6 महीने के लिए वैध होता है।",
+        ],
+      };
+    }
+
+    // Permanent DL
+    return {
+      serviceId,
+      serviceNameEn: "Driving Licence & Learner Licence",
+      serviceNameHi: "ड्राइविंग लाइसेंस व लर्नर लाइसेंस",
+      scenarioTitleEn: "Permanent Driving Licence (Stage 2 - DL)",
+      scenarioTitleHi: "स्थायी ड्राइविंग लाइसेंस (चरण 2 - DL)",
+      governmentFee: 500,
+      expectedTimelineEn: "15–30 days after practical driving test",
+      expectedTimelineHi: "ड्राइविंग टेस्ट के 15–30 दिन बाद",
+      officialPortalUrl: "https://sarathi.parivahan.gov.in",
+      items: [
+        {
+          id: "dl-perm-1",
+          docId: "doc-learner-licence",
+          nameEn: "Active Learner's Licence (LLR)",
+          nameHi: "सक्रिय लर्नर लाइसेंस (LLR)",
+          type: "MANDATORY",
+          originalRequired: true,
+          photocopyRequired: true,
+          selfAttestationRequired: false,
+          descriptionEn: "Must have completed at least 30 days from date of LLR issuance.",
+          descriptionHi: "LLR जारी होने की तिथि से कम से कम 30 दिन पूरे होने चाहिए।",
+          alternativesEn: ["None: Permanent DL legally mandates prerequisite Learner Licence"],
+          alternativesHi: ["कोई नहीं: स्थायी डीएल के लिए लर्नर लाइसेंस कानूनी रूप से अनिवार्य है"],
+          howToObtainEn: "Apply for Stage 1 LLR on sarathi.parivahan.gov.in.",
+          howToObtainHi: "sarathi.parivahan.gov.in पर प्रथम चरण लर्नर लाइसेंस बनवाएं।",
+        },
+        {
+          id: "dl-perm-2",
+          docId: "doc-address-proof",
+          nameEn: "Proof of Address (RTO Jurisdiction)",
+          nameHi: "पते का प्रमाण (आरटीओ अधिकार क्षेत्र)",
+          type: "MANDATORY",
+          originalRequired: true,
+          photocopyRequired: true,
+          selfAttestationRequired: true,
+          descriptionEn: "Proof matching your local driving test track center.",
+          descriptionHi: "स्थानीय ड्राइविंग टेस्ट ट्रैक केंद्र से मेल खाता पता प्रमाण।",
+          alternativesEn: ["Aadhaar Card", "Voter ID", "Electricity Bill"],
+          alternativesHi: ["आधार कार्ड", "मतदाता पहचान पत्र", "बिजली बिल"],
+          howToObtainEn: "Aadhaar Card or utility bill.",
+          howToObtainHi: "आधार कार्ड या बिजली बिल।",
+        },
+      ],
+      tipsEn: [
+        "Ensure your vehicle for the driving test matches your class (MCWG / LMV) and has valid insurance, PUC, and registration.",
+        "Book test track appointment slot on Sarathi portal in advance.",
+      ],
+      tipsHi: [
+        "सुनिश्चित करें कि टेस्ट के लिए वाहन का बीमा, प्रदूषण (PUC) और आरसी पूर्णतः वैध हों।",
+        "सारथी पोर्टल पर टेस्ट स्लॉट पहले से बुक करें।",
+      ],
+    };
+  }
+
+  if (serviceId === "voter-id") {
+    const isNew = answers["voter_action"] !== "form8_shifting";
+    return {
+      serviceId,
+      serviceNameEn: "Voter ID (EPIC Card)",
+      serviceNameHi: "मतदाता पहचान पत्र (EPIC)",
+      scenarioTitleEn: isNew ? "New Voter Registration (Form 6)" : "Shifting of Residence / Correction (Form 8)",
+      scenarioTitleHi: isNew ? "नया मतदाता पंजीकरण (फॉर्म 6)" : "निवास परिवर्तन / विवरण सुधार (फॉर्म 8)",
+      governmentFee: 0,
+      expectedTimelineEn: "15–30 working days (Dispatched via Speed Post)",
+      expectedTimelineHi: "15–30 कार्य दिवस (स्पीड पोस्ट द्वारा प्रेषित)",
+      officialPortalUrl: "https://voters.eci.gov.in",
+      items: [
+        {
+          id: "voter-doc-1",
+          docId: "doc-dob-proof",
+          nameEn: "Proof of Date of Birth / Age",
+          nameHi: "जन्म तिथि / आयु का प्रमाण",
+          type: "MANDATORY",
+          originalRequired: false,
+          photocopyRequired: false,
+          selfAttestationRequired: true,
+          descriptionEn: "Mandatory for first-time applicants aged 18–21.",
+          descriptionHi: "18-21 वर्ष के नए मतदाताओं के लिए अनिवार्य।",
+          alternativesEn: ["Birth Certificate", "Aadhaar Card", "10th Marksheet", "PAN Card", "Passport"],
+          alternativesHi: ["जन्म प्रमाण पत्र", "आधार कार्ड", "10वीं की मार्कशीट", "पैन कार्ड"],
+          howToObtainEn: "Aadhaar Card or 10th school certificate.",
+          howToObtainHi: "आधार कार्ड या स्कूल प्रमाणपत्र।",
+        },
+        {
+          id: "voter-doc-2",
+          docId: "doc-address-proof",
+          nameEn: "Proof of Ordinary Residence",
+          nameHi: "सामान्य निवास का प्रमाण",
+          type: "MANDATORY",
+          originalRequired: false,
+          photocopyRequired: false,
+          selfAttestationRequired: true,
+          descriptionEn: "Proof confirming residence at the specified polling constituency.",
+          descriptionHi: "निर्दिष्ट मतदान क्षेत्र में सामान्य निवास की पुष्टि करने वाला प्रमाण।",
+          alternativesEn: ["Electricity/Water bill in family name", "Aadhaar Card", "Bank Passbook", "Rent Agreement"],
+          alternativesHi: ["बिजली/पानी का बिल", "आधार कार्ड", "बैंक पासबुक", "किराया समझौता"],
+          howToObtainEn: "Recent utility bill or bank passbook.",
+          howToObtainHi: "हालिया उपयोगिता बिल या बैंक पासबुक।",
+        },
+        {
+          id: "voter-doc-3",
+          docId: "doc-photo",
+          nameEn: "Recent Color Passport Photograph",
+          nameHi: "हालिया पासपोर्ट आकार की रंगीन तस्वीर",
+          type: "MANDATORY",
+          originalRequired: false,
+          photocopyRequired: false,
+          selfAttestationRequired: false,
+          descriptionEn: "Passport photograph with white background (under 2 MB).",
+          descriptionHi: "सफेद पृष्ठभूमि वाली पासपोर्ट फोटो (2 एमबी से कम)।",
+          alternativesEn: ["Digital upload on ECI portal"],
+          alternativesHi: ["ईसीआई पोर्टल पर डिजिटल अपलोड"],
+          howToObtainEn: "Selfie/photo scan against white wall.",
+          howToObtainHi: "सफेद दीवार के सामने खींची गई फोटो।",
+        },
+      ],
+      tipsEn: [
+        "Voter registration and EPIC card issuance by ECI is 100% FREE. Never pay any fee.",
+        "Booth Level Officer (BLO) will conduct home physical verification before approval.",
+      ],
+      tipsHi: [
+        "चुनाव आयोग द्वारा मतदाता पहचान पत्र बनाना 100% निःशुल्क है। किसी को पैसे न दें।",
+        "स्वीकृति से पूर्व बीएलओ (BLO) आपके घर आकर भौतिक सत्यापन करेंगे।",
+      ],
+    };
+  }
+
+  if (serviceId === "birth-certificate") {
+    const isDelayed = answers["birth_delay"] === "delayed_after_year";
+    return {
+      serviceId,
+      serviceNameEn: "Birth Certificate",
+      serviceNameHi: "जन्म प्रमाण पत्र",
+      scenarioTitleEn: isDelayed ? "Delayed Birth Registration (> 1 Year)" : "Standard Birth Registration (Within 21 Days)",
+      scenarioTitleHi: isDelayed ? "विलंबित जन्म पंजीकरण (1 वर्ष से अधिक)" : "मानक जन्म पंजीकरण (21 दिनों के भीतर)",
+      governmentFee: isDelayed ? 50 : 20,
+      expectedTimelineEn: isDelayed ? "30–60 working days" : "7–14 working days",
+      expectedTimelineHi: isDelayed ? "30–60 कार्य दिवस" : "7–14 कार्य दिवस",
+      officialPortalUrl: "https://crsorgi.gov.in",
+      items: [
+        {
+          id: "birth-doc-1",
+          nameEn: "Hospital Birth Slip / Discharge Card (Form 1)",
+          nameHi: "अस्पताल डिस्चार्ज स्लिप / जन्म सूचना प्रपत्र (फॉर्म 1)",
+          type: "MANDATORY",
+          originalRequired: true,
+          photocopyRequired: true,
+          selfAttestationRequired: false,
+          descriptionEn: "Official institutional birth report with hospital registration number.",
+          descriptionHi: "अस्पताल पंजीकरण संख्या सहित आधिकारिक प्रसव रिपोर्ट।",
+          alternativesEn: ["Village Panchayat report or Midwife declaration for home births"],
+          alternativesHi: ["घर पर जन्म के मामले में ग्राम पंचायत या दाई की घोषणा रिपोर्ट"],
+          howToObtainEn: "Hospital records department.",
+          howToObtainHi: "अस्पताल के रिकॉर्ड विभाग से प्राप्त करें।",
+        },
+        {
+          id: "birth-doc-2",
+          docId: "doc-aadhaar",
+          nameEn: "Identity and Address Proof of Parents",
+          nameHi: "माता-पिता का पहचान व निवास प्रमाण",
+          type: "MANDATORY",
+          originalRequired: true,
+          photocopyRequired: true,
+          selfAttestationRequired: true,
+          descriptionEn: "Both parents' Aadhaar cards or Voter IDs.",
+          descriptionHi: "माता और पिता दोनों के आधार कार्ड या वोटर आईडी।",
+          alternativesEn: ["Aadhaar Card", "Voter ID", "Passport"],
+          alternativesHi: ["आधार कार्ड", "मतदाता पहचान पत्र", "पासपोर्ट"],
+          howToObtainEn: "Parents' Aadhaar cards.",
+          howToObtainHi: "माता-पिता के आधार कार्ड।",
+        },
+      ],
+      tipsEn: [
+        "Registration within 21 days of birth is virtually free and processed by the hospital or local registrar.",
+        "Delayed registration after 1 year strictly requires an order from the Sub-Divisional Magistrate (SDM).",
+      ],
+      tipsHi: [
+        "जन्म के 21 दिनों के भीतर पंजीकरण निःशुल्क है और अस्पताल द्वारा सीधे भेजा जाता है।",
+        "1 वर्ष के बाद विलंबित पंजीकरण के लिए उप-विभागीय मजिस्ट्रेट (SDM) का आदेश अनिवार्य है।",
+      ],
+    };
+  }
+
+  if (serviceId === "income-certificate") {
+    const isSalaried = answers["income_type"] === "salaried";
+    return {
+      serviceId,
+      serviceNameEn: "Income Certificate",
+      serviceNameHi: "आय प्रमाण पत्र",
+      scenarioTitleEn: isSalaried ? "Income Certificate (Salaried / Form 16)" : "Income Certificate (Self-Employed / Agriculture)",
+      scenarioTitleHi: isSalaried ? "आय प्रमाण पत्र (वेतनभोगी / फॉर्म 16)" : "आय प्रमाण पत्र (कृषि / स्वरोज़गार)",
+      governmentFee: 30,
+      expectedTimelineEn: "15–21 working days",
+      officialPortalUrl: "https://serviceonline.gov.in",
+      expectedTimelineHi: "15–21 कार्य दिवस",
+      items: [
+        {
+          id: "inc-doc-1",
+          nameEn: isSalaried ? "Salary Slip / Form 16 / ITR Acknowledgment" : "Patwari Report & Self-Declaration Affidavit",
+          nameHi: isSalaried ? "वेतन पर्ची / फॉर्म 16 / आयकर रिटर्न पावती" : "पटवारी रिपोर्ट और स्व-घोषणा हलफनामा",
+          type: "MANDATORY",
+          originalRequired: true,
+          photocopyRequired: true,
+          selfAttestationRequired: true,
+          descriptionEn: isSalaried ? "Employer attested pay slip or latest ITR-V." : "Notarized affidavit stating annual household income from all sources.",
+          descriptionHi: isSalaried ? "नियोक्ता द्वारा प्रमाणित वेतन पर्ची या हालिया आईटीआर।" : "सभी स्रोतों से वार्षिक आय घोषित करने वाला नोटरीकृत हलफनामा।",
+          alternativesEn: ["ITR-V", "Salary Certificate on letterhead", "Patwari Inquiry Report"],
+          alternativesHi: ["आईटीआर पावती", "वेतन प्रमाण पत्र", "पटवारी जांच रिपोर्ट"],
+          howToObtainEn: "Employer or local revenue patwari.",
+          howToObtainHi: "नियोक्ता या स्थानीय पटवारी से।",
+        },
+        {
+          id: "inc-doc-2",
+          docId: "doc-address-proof",
+          nameEn: "Ration Card or Family Samagra ID / Residence Proof",
+          nameHi: "राशन कार्ड या परिवार पहचान पत्र / निवास प्रमाण",
+          type: "MANDATORY",
+          originalRequired: true,
+          photocopyRequired: true,
+          selfAttestationRequired: true,
+          descriptionEn: "Proves family composition and ordinary residence.",
+          descriptionHi: "पारिवारिक सदस्यों की संख्या और सामान्य निवास प्रमाणित करता है।",
+          alternativesEn: ["Ration Card", "Family ID (Parivar Pehchan)", "Electricity Bill"],
+          alternativesHi: ["राशन कार्ड", "परिवार पहचान पत्र", "बिजली बिल"],
+          howToObtainEn: "Food & Civil Supplies Department or utility bill.",
+          howToObtainHi: "खाद्य आपूर्ति विभाग या बिजली बिल।",
+        },
+      ],
+      tipsEn: [
+        "Include all earning members' income in the family declaration to avoid application rejection.",
+        "Income certificates in most states have a validity of 1 financial year or 6 months.",
+      ],
+      tipsHi: [
+        "अस्वीकृति से बचने के लिए परिवार के सभी कमाने वाले सदस्यों की आय शामिल करें।",
+        "अधिकांश राज्यों में आय प्रमाण पत्र की वैधता 1 वित्तीय वर्ष या 6 महीने होती है।",
+      ],
+    };
+  }
+
+  if (serviceId === "domicile-certificate") {
+    return {
+      serviceId,
+      serviceNameEn: "Domicile / Residence Certificate",
+      serviceNameHi: "मूल निवास / अधिवास प्रमाण पत्र",
+      scenarioTitleEn: "State Domicile Certificate (Permanent Residence)",
+      scenarioTitleHi: "राज्य मूल निवास प्रमाण पत्र (स्थायी निवास)",
+      governmentFee: 50,
+      expectedTimelineEn: "14–21 working days",
+      expectedTimelineHi: "14–21 कार्य दिवस",
+      officialPortalUrl: "https://serviceonline.gov.in",
+      items: [
+        {
+          id: "dom-doc-1",
+          docId: "doc-address-proof",
+          nameEn: "Continuous Residence Proof for Prescribed Years",
+          nameHi: "निर्धारित वर्षों का निरंतर निवास प्रमाण",
+          type: "MANDATORY",
+          originalRequired: true,
+          photocopyRequired: true,
+          selfAttestationRequired: true,
+          descriptionEn: "Electricity bills, registered land deeds, or continuous voter list entries for 3–15 years.",
+          descriptionHi: "3 से 15 वर्षों के बिजली बिल, पंजीकृत भूमि दस्तावेज या लगातार मतदाता सूची विवरण।",
+          alternativesEn: ["Electricity bills across multiple years", "Registered Sale Deed / Registry", "Voter List record"],
+          alternativesHi: ["विभिन्न वर्षों के बिजली बिल", "पंजीकृत बैनामा/रजिस्ट्री", "मतदाता सूची"],
+          howToObtainEn: "Electricity board receipts or Tehsil land registry.",
+          howToObtainHi: "विद्युत विभाग की रसीदें या तहसील भू-अभिलेख।",
+        },
+        {
+          id: "dom-doc-2",
+          nameEn: "Educational Proof in State (School / College Certificates)",
+          nameHi: "राज्य में अध्ययन का प्रमाण (स्कूल / कॉलेज प्रमाण पत्र)",
+          type: "MANDATORY",
+          originalRequired: true,
+          photocopyRequired: true,
+          selfAttestationRequired: true,
+          descriptionEn: "School certificates proving primary or secondary study within the state.",
+          descriptionHi: "राज्य के भीतर प्राथमिक या माध्यमिक अध्ययन सिद्ध करने वाले स्कूल प्रमाण पत्र।",
+          alternativesEn: ["10th / 12th Marksheet from state board", "School Transfer Certificate"],
+          alternativesHi: ["राज्य बोर्ड से 10वीं/12वीं की मार्कशीट", "स्थानांतरण प्रमाण पत्र (TC)"],
+          howToObtainEn: "School administration.",
+          howToObtainHi: "विद्यालय प्रशासन से।",
+        },
+      ],
+      tipsEn: [
+        "A citizen can legally hold domicile of only ONE state in India at any given time.",
+        "Revenue Inspector or Patwari may conduct an on-site inquiry to confirm family continuous stay.",
+      ],
+      tipsHi: [
+        "एक नागरिक एक समय में भारत में केवल एक ही राज्य का मूल निवास रख सकता है।",
+        "राजस्व निरीक्षक या पटवारी मौके पर जाकर निरंतर निवास की जांच कर सकते हैं।",
+      ],
+    };
+  }
+
+  if (serviceId === "caste-certificate") {
+    const isScSt = answers["caste_category"] === "sc_st";
+    return {
+      serviceId,
+      serviceNameEn: "Caste Certificate (SC / ST / OBC)",
+      serviceNameHi: "जाति प्रमाण पत्र (SC / ST / OBC)",
+      scenarioTitleEn: isScSt ? "Scheduled Caste / Scheduled Tribe Certificate" : "Other Backward Class (OBC) - Non-Creamy Layer Certificate",
+      scenarioTitleHi: isScSt ? "अनुसूचित जाति / जनजाति (SC/ST) प्रमाण पत्र" : "अन्य पिछड़ा वर्ग (OBC) - नॉन-क्रीमी लेयर प्रमाण पत्र",
+      governmentFee: 30,
+      expectedTimelineEn: "21–30 working days",
+      expectedTimelineHi: "21–30 कार्य दिवस",
+      officialPortalUrl: "https://serviceonline.gov.in",
+      items: [
+        {
+          id: "caste-doc-1",
+          docId: "doc-paternal-caste-record",
+          nameEn: "Paternal Relative Caste Certificate or Pre-Cutoff Revenue Record",
+          nameHi: "पिता / पैतृक रिश्तेदार का जाति प्रमाण पत्र या कटऑफ पूर्व राजस्व रिकॉर्ड",
+          type: "MANDATORY",
+          originalRequired: true,
+          photocopyRequired: true,
+          selfAttestationRequired: true,
+          descriptionEn: "Statutory proof establishing caste from father's bloodline (SC/ST cutoff: 1950; OBC: 1993).",
+          descriptionHi: "पिता के रक्त संबंध से जाति सिद्ध करने वाला वैधानिक प्रमाण (SC/ST कटऑफ: 1950, OBC: 1993)।",
+          alternativesEn: ["Father's Caste Certificate", "Paternal Grandfather's Land Record", "Paternal Uncle's Certificate"],
+          alternativesHi: ["पिता का जाति प्रमाण पत्र", "दादा का भू-अभिलेख", "चाचा का जाति प्रमाण पत्र"],
+          howToObtainEn: "Family records or Tehsil archive.",
+          howToObtainHi: "पारिवारिक दस्तावेज या तहसील अभिलेखागार।",
+        },
+        ...(!isScSt
+          ? [
+              {
+                id: "caste-doc-2",
+                docId: "doc-income-cert",
+                nameEn: "Current Family Income Certificate (Below ₹8 Lakh)",
+                nameHi: "वर्तमान पारिवारिक आय प्रमाण पत्र (₹8 लाख से कम)",
+                type: "MANDATORY" as const,
+                originalRequired: true,
+                photocopyRequired: true,
+                selfAttestationRequired: true,
+                descriptionEn: "Mandatory for OBC Non-Creamy Layer (NCL) status to claim affirmative reservations.",
+                descriptionHi: "आरक्षण लाभ प्राप्त करने हेतु ओबीसी नॉन-क्रीमी लेयर के लिए अनिवार्य।",
+                alternativesEn: ["State Income Certificate issued by Tehsildar", "ITR-V for past 3 years"],
+                alternativesHi: ["तहसीलदार द्वारा जारी आय प्रमाण पत्र", "3 वर्षों का आईटीआर"],
+                howToObtainEn: "Apply for Income Certificate on state e-District portal.",
+                howToObtainHi: "राज्य ई-डिस्ट्रिक्ट पोर्टल पर आय प्रमाण पत्र बनवाएं।",
+              },
+            ]
+          : []),
+      ],
+      tipsEn: [
+        "Maternal relatives' caste certificates are NOT legally accepted for caste issuance under Supreme Court rulings.",
+        "OBC Non-Creamy Layer certificates expire annually and require renewal for competitive exams.",
+      ],
+      tipsHi: [
+        "सुप्रीम कोर्ट के आदेशानुसार ननिहाल या मातृ पक्ष के जाति प्रमाण पत्र कानूनी रूप से मान्य नहीं हैं।",
+        "ओबीसी नॉन-क्रीमी लेयर प्रमाण पत्र की वैधता 1 वर्ष होती है और इसे नवीनीकृत कराना पड़ता है।",
+      ],
+    };
+  }
+
+  if (serviceId === "character-certificate") {
+    const isVisa = answers["pcc_purpose"] === "visa_emigration";
+    return {
+      serviceId,
+      serviceNameEn: "Character Certificate & Police Clearance",
+      serviceNameHi: "चरित्र प्रमाण पत्र व पुलिस सत्यापन",
+      scenarioTitleEn: isVisa ? "Police Clearance Certificate (Visa / Immigration)" : "Police Verification Certificate (Employment)",
+      scenarioTitleHi: isVisa ? "पुलिस क्लीयरेंस प्रमाण पत्र (वीज़ा / विदेश प्रवास)" : "पुलिस सत्यापन प्रमाण पत्र (रोज़गार)",
+      governmentFee: isVisa ? 500 : 250,
+      expectedTimelineEn: "10–20 working days",
+      expectedTimelineHi: "10–20 कार्य दिवस",
+      officialPortalUrl: "https://digitalpolice.gov.in",
+      items: [
+        {
+          id: "pcc-doc-1",
+          docId: "doc-aadhaar",
+          nameEn: "Identity and Address Verification Document",
+          nameHi: "पहचान व निवास सत्यापन दस्तावेज़",
+          type: "MANDATORY",
+          originalRequired: true,
+          photocopyRequired: true,
+          selfAttestationRequired: true,
+          descriptionEn: "Aadhaar Card or Passport matching applicant's current residence.",
+          descriptionHi: "आवेदक के वर्तमान पते से मेल खाता आधार कार्ड या पासपोर्ट।",
+          alternativesEn: ["Aadhaar Card", "Indian Passport", "Voter ID Card"],
+          alternativesHi: ["आधार कार्ड", "पासपोर्ट", "मतदाता पहचान पत्र"],
+          howToObtainEn: "Aadhaar or Passport.",
+          howToObtainHi: "आधार या पासपोर्ट।",
+        },
+        {
+          id: "pcc-doc-2",
+          nameEn: "Two Local Neighborhood References (Contact Details & Signatures)",
+          nameHi: "दो स्थानीय पड़ोसियों के संदर्भ (संपर्क विवरण व हस्ताक्षर)",
+          type: "MANDATORY",
+          originalRequired: true,
+          photocopyRequired: false,
+          selfAttestationRequired: false,
+          descriptionEn: "Names, phone numbers, and addresses of two respectable residents living in your locality.",
+          descriptionHi: "आपके इलाके में रहने वाले दो सम्मानित पड़ोसियों के नाम, मोबाइल नंबर और हस्ताक्षर।",
+          alternativesEn: ["Local Ward Councilor / Resident Welfare Association (RWA) confirmation"],
+          alternativesHi: ["वार्ड पार्षद या आरडब्ल्यूए (RWA) का पुष्टि पत्र"],
+          howToObtainEn: "Neighbors or resident association.",
+          howToObtainHi: "पड़ोसियों या निवासी संघ से प्राप्त करें।",
+        },
+      ],
+      tipsEn: [
+        "Police beat officer will physically visit your current residence to verify your presence and check local records.",
+        "Ensure no pending criminal FIRs or non-bailable warrants exist in your name.",
+      ],
+      tipsHi: [
+        "स्थानीय पुलिस बीट अधिकारी आपके घर आकर उपस्थिति सत्यापित करेंगे और स्थानीय रिकॉर्ड जांचेंगे।",
+        "सुनिश्चित करें कि आपके नाम पर कोई आपराधिक मामला या वारंट लंबित न हो।",
+      ],
+    };
+  }
+
+  // Default fallback for other services
   return {
     serviceId,
     serviceNameEn: "Verified Government Service",

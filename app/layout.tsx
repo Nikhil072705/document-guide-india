@@ -1,3 +1,4 @@
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -60,7 +61,9 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-slate-50 text-slate-900 selection:bg-amber-200 selection:text-slate-900">
         <LanguageProvider>
           <DisclaimerBanner />
-          <Navbar />
+          <Suspense fallback={<div className="h-16 bg-white border-b border-slate-200" />}>
+            <Navbar />
+          </Suspense>
           <main className="flex-1">{children}</main>
           <GuideBotWidget />
           <Footer />

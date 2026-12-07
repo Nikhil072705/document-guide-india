@@ -48,6 +48,7 @@ export default function HomePage() {
       />
 
       {/* Hero Section */}
+      <div className={activeQuestionnaireServiceId ? "print:hidden" : ""}>
       <section className="relative bg-gradient-to-b from-slate-100/80 via-white to-slate-50 border-b border-slate-200/80 pt-16 pb-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center space-y-6">
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-xs">
@@ -142,9 +143,11 @@ export default function HomePage() {
                   </span>
                   <TrustBadge status={service.verificationStatus} lastVerifiedAt={service.lastVerifiedAt} />
                 </div>
-                <CardTitle className="text-xl font-bold text-slate-900">
-                  {service.name}
-                </CardTitle>
+                <Link href={`/services/${service.slug}`} className="hover:underline group">
+                  <CardTitle className="text-xl font-bold text-slate-900 group-hover:text-blue-900 transition-colors">
+                    {service.name}
+                  </CardTitle>
+                </Link>
                 <CardDescription className="line-clamp-2">
                   {service.shortDescription}
                 </CardDescription>
@@ -334,15 +337,15 @@ export default function HomePage() {
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 bg-slate-800 text-amber-400 px-3 py-1 rounded-full text-xs font-semibold">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>{language === "hi" ? "गाइडबॉट एआई सहायक (चरण 7)" : "Coming in Phase 7: GuideBot AI"}</span>
+              <span>{language === "hi" ? "गाइडबॉट एआई सहायक • लाइव उपलब्ध" : "GuideBot AI Assistant • Live Now"}</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
               {language === "hi" ? "क्या आप अपनी स्थिति के बारे में सुनिश्चित नहीं हैं?" : "Unsure what applies in your situation?"}
             </h2>
             <p className="text-sm text-slate-300 max-w-xl leading-relaxed">
               {language === "hi"
-                ? "हमारा आगामी गाइडबॉट एआई सरकारी राजपत्रों और नियमों के आधार पर बिना किसी भ्रम के आपके प्रश्नों का उत्तर देगा।"
-                : "Our upcoming RAG-powered GuideBot will answer citizen questions strictly grounded in verified government gazettes and rules — with complete source citations."}
+                ? "नीचे दाईं ओर स्थित गाइडबॉट एआई बटन पर क्लिक करें — यह सत्यापित सरकारी पोर्टल नियमों के आधार पर शुल्क, समय-सीमा और दस्तावेज़ों की जानकारी देता है।"
+                : "Click the GuideBot AI button in the bottom-right corner for instant guidance strictly grounded in verified government portal rules — with direct source citations."}
             </p>
           </div>
           <Link href="/services">
@@ -352,6 +355,7 @@ export default function HomePage() {
           </Link>
         </div>
       </section>
+      </div>
     </div>
   );
 }

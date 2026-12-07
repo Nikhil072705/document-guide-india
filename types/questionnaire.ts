@@ -18,6 +18,7 @@ export interface ServiceQuestion {
 
 export interface GeneratedDocItem {
   id: string;
+  docId?: string;
   nameEn: string;
   nameHi: string;
   type: "MANDATORY" | "CONDITIONAL" | "BEFORE_APPLYING";

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import Link from "next/link";
 import {
   Sparkles,
   X,
@@ -10,6 +11,8 @@ import {
   Lock,
   Maximize2,
   Minimize2,
+  ExternalLink,
+  FileCheck2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/context/language-context";
@@ -226,13 +229,42 @@ export function GuideBotWidget() {
                   )}
 
                   <div
-                    className={`rounded-2xl px-3.5 py-2.5 max-w-[85%] whitespace-pre-wrap leading-relaxed shadow-xs ${
+                    className={`rounded-2xl px-3.5 py-2.5 max-w-[85%] whitespace-pre-wrap leading-relaxed shadow-xs space-y-2 ${
                       isBot
                         ? "bg-white text-slate-900 border border-slate-200"
                         : "bg-slate-900 text-white"
                     }`}
                   >
-                    {msg.content}
+                    <div>
+                      {msg.id === "init"
+                        ? language === "hi"
+                          ? initialMessageHi
+                          : initialMessageEn
+                        : msg.content}
+                    </div>
+                    {isBot && msg.matchedService && (
+                      <div className="pt-2 border-t border-slate-100 flex flex-wrap gap-2">
+                        <Link
+                          href={`/services/${msg.matchedService.id}`}
+                          onClick={() => setIsOpen(false)}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold bg-slate-900 text-white px-2.5 py-1 rounded-md hover:bg-slate-800 transition-colors"
+                        >
+                          <FileCheck2 className="w-3 h-3 text-amber-400" />
+                          <span>{language === "hi" ? "चेकलिस्ट खोलें" : "Open Checklist"}</span>
+                        </Link>
+                        {msg.matchedService.officialUrl && (
+                          <a
+                            href={msg.matchedService.officialUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-md hover:bg-emerald-100 transition-colors"
+                          >
+                            <span>{language === "hi" ? "आधिकारिक पोर्टल" : "Official Portal"}</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   {!isBot && (

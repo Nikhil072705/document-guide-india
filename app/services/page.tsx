@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
 import {
   Search,
   Filter,
@@ -10,6 +11,7 @@ import {
   ExternalLink,
   AlertCircle,
   MapPin,
+  ArrowRight,
 } from "lucide-react";
 import { MVP_SERVICES } from "@/lib/sample-services";
 import { TrustBadge } from "@/components/ui/trust-badge";
@@ -59,19 +61,32 @@ function ServicesContent() {
         service.detailedDescription.toLowerCase().includes(query) ||
         service.authority.toLowerCase().includes(query) ||
         service.requirementsSummary.some((r) => r.toLowerCase().includes(query)) ||
-        // Synonyms handling
+        // Synonyms handling (English & Hindi)
         (query.includes("pan") && service.id === "pan-card") ||
+        (query.includes("पैन") && service.id === "pan-card") ||
         (query.includes("pass") && service.id === "passport") ||
+        (query.includes("पासपोर्ट") && service.id === "passport") ||
+        (query.includes("aadhaar") && service.id === "aadhaar-update") ||
+        (query.includes("aadhar") && service.id === "aadhaar-update") ||
+        (query.includes("आधार") && service.id === "aadhaar-update") ||
         (query.includes("dl") && service.id === "driving-licence") ||
         (query.includes("licence") && service.id === "driving-licence") ||
+        (query.includes("license") && service.id === "driving-licence") ||
+        ((query.includes("ड्राइविंग") || query.includes("लाइसेंस")) && service.id === "driving-licence") ||
         (query.includes("voter") && service.id === "voter-id") ||
         (query.includes("epic") && service.id === "voter-id") ||
+        ((query.includes("मतदाता") || query.includes("वोटर")) && service.id === "voter-id") ||
         (query.includes("birth") && service.id === "birth-certificate") ||
+        (query.includes("जन्म") && service.id === "birth-certificate") ||
         (query.includes("income") && service.id === "income-certificate") ||
+        (query.includes("आय") && service.id === "income-certificate") ||
         (query.includes("domicile") && service.id === "domicile-certificate") ||
+        ((query.includes("निवास") || query.includes("अधिवास")) && service.id === "domicile-certificate") ||
         (query.includes("caste") && service.id === "caste-certificate") ||
+        (query.includes("जाति") && service.id === "caste-certificate") ||
         (query.includes("police") && service.id === "character-certificate") ||
-        (query.includes("character") && service.id === "character-certificate");
+        (query.includes("character") && service.id === "character-certificate") ||
+        ((query.includes("चरित्र") || query.includes("पुलिस")) && service.id === "character-certificate");
 
       // Category matching
       const matchesCategory =
@@ -94,6 +109,7 @@ function ServicesContent() {
       />
 
       {/* Header */}
+      <div className={`space-y-8 ${activeQuestionnaireServiceId ? "print:hidden" : ""}`}>
       <div className="border-b border-slate-200 pb-6">
         <h1 className="text-3xl font-extrabold text-slate-950 tracking-tight">
           {t.servicesPage.title}
@@ -147,7 +163,7 @@ function ServicesContent() {
           </div>
 
           {/* Scope & State Selectors */}
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
             <div className="flex items-center gap-1.5 text-xs text-slate-700">
               <Filter className="w-3.5 h-3.5 text-slate-400" />
               <select
@@ -182,6 +198,31 @@ function ServicesContent() {
           </div>
         </div>
       </div>
+
+      {/* State-Specific Variation Notice when a State is Selected */}
+      {selectedState !== "all" && (
+        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="space-y-1">
+            <span className="font-bold block">
+              {language === "hi"
+                ? "राज्य-स्तरीय पोर्टल व शुल्क भिन्नता सूचना"
+                : "State-Specific Portal & Fee Variation Notice"}
+            </span>
+            <p className="text-amber-900 leading-relaxed">
+              {language === "hi"
+                ? "केंद्रीय सेवाएं (पैन, पासपोर्ट, आधार, वोटर आईडी) पूरे भारत में समान हैं, जबकि राज्य/समवर्ती सेवाएं (जन्म, आय, निवास, जाति, चरित्र प्रमाण पत्र और ड्राइविंग लाइसेंस) आपके राज्य के ई-डिस्ट्रिक्ट / परिवहन / पुलिस पोर्टल के अनुसार भिन्न होती हैं।"
+                : "Central services (PAN, Passport, Aadhaar, Voter ID) follow uniform national rules across India, while State/Concurrent services (Birth, Income, Domicile, Caste, Character Certificates & Driving Licence) depend on your selected state's e-District, Parivahan, or Police portal."}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSelectedState("all")}
+            className="text-xs font-semibold underline text-amber-900 hover:text-amber-950 shrink-0 cursor-pointer self-start sm:self-center"
+          >
+            {language === "hi" ? "सभी राज्य दिखाएं" : "Reset State"}
+          </button>
+        </div>
+      )}
 
       {/* Results Count & Status indicator */}
       <div className="flex items-center justify-between text-xs text-slate-700">
@@ -218,6 +259,7 @@ function ServicesContent() {
               setSearchQuery("");
               setSelectedCategory("all");
               setSelectedScope("all");
+              setSelectedState("all");
             }}
           >
             {t.servicesPage.resetFilters}
@@ -245,9 +287,12 @@ function ServicesContent() {
                 </div>
 
                 <div>
-                  <CardTitle className="text-xl font-bold text-slate-950">
-                    {service.name}
-                  </CardTitle>
+                  <Link href={`/services/${service.slug}`} className="hover:underline group">
+                    <CardTitle className="text-xl font-bold text-slate-950 group-hover:text-blue-900 transition-colors flex items-center justify-between">
+                      <span>{service.name}</span>
+                      <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-blue-900 group-hover:translate-x-1 transition-all" />
+                    </CardTitle>
+                  </Link>
                   <div className="flex items-center gap-1.5 text-xs text-slate-700 mt-1">
                     <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                     <span>{service.authority}</span>
@@ -298,16 +343,13 @@ function ServicesContent() {
                 </div>
               </CardContent>
 
-              <CardFooter className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
-                <a
-                  href={service.officialServiceUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+              <CardFooter className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <Link
+                  href={`/services/${service.slug}`}
                   className="text-xs text-blue-800 hover:text-blue-900 font-semibold inline-flex items-center gap-1"
                 >
-                  <span>{t.servicesPage.officialPortal}</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
+                  <span>{language === "hi" ? "विस्तृत गाइड व प्रक्रिया पढ़ें →" : "View Full Guide & Process →"}</span>
+                </Link>
 
                 {/* Interactive Questionnaire Button */}
                 <Button
@@ -323,6 +365,7 @@ function ServicesContent() {
           ))}
         </div>
       )}
+      </div>
     </div>
   );
 }

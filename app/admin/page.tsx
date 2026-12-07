@@ -1,28 +1,18 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
 import {
   Lock,
   ShieldCheck,
-  KeyRound,
   Users,
+  Database,
+  Clock,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 
 export default function AdminPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [notice, setNotice] = useState<string | null>(null);
-
-  const handleLoginSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setNotice(
-      "Admin Authentication is scheduled for Phase 5 (NextAuth / Argon2id RBAC). In Phase 1 Foundation, this is a secure route placeholder."
-    );
-  };
-
   return (
     <div className="py-12 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto space-y-8">
       {/* Admin Header */}
@@ -30,7 +20,7 @@ export default function AdminPage() {
         <div>
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-900 text-white text-xs font-semibold mb-2">
             <Lock className="w-3 h-3 text-amber-400" />
-            <span>Restricted Access</span>
+            <span>Restricted • Disabled in MVP Guest Mode</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             DocumentGuide Editorial & Admin Portal
@@ -47,55 +37,48 @@ export default function AdminPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        {/* Login Form Placeholder */}
-        <Card className="border-slate-300 shadow-sm">
+        {/* Protected Coming Soon / Disabled State (No Credential Collection in MVP) */}
+        <Card className="border-slate-300 shadow-sm bg-slate-50/60">
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
-              <KeyRound className="w-5 h-5 text-slate-700" />
-              <span>Admin Authentication</span>
+              <Lock className="w-5 h-5 text-amber-600" />
+              <span>Admin Console Locked (Coming Soon)</span>
             </CardTitle>
             <CardDescription className="text-xs">
-              Enter your credentials to manage verified services, rules, and sources.
+              Interactive editorial login and CMS write endpoints are disabled in this MVP release.
             </CardDescription>
           </CardHeader>
-          <CardContent>
-            <form onSubmit={handleLoginSubmit} className="space-y-4">
-              {notice && (
-                <div className="p-3 text-xs bg-blue-50 border border-blue-200 text-blue-900 rounded-lg">
-                  {notice}
-                </div>
-              )}
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700">Official Email</label>
-                <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="editor@documentguide.in"
-                  className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-slate-900"
-                  required
-                />
+          <CardContent className="space-y-4">
+            <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-2">
+              <div className="font-bold flex items-center gap-1.5">
+                <Clock className="w-4 h-4 text-amber-700 shrink-0" />
+                <span>Post-MVP Authentication Planned</span>
               </div>
+              <p className="leading-relaxed text-amber-900">
+                To enforce our strict zero-credential-collection policy in the static/serverless MVP,
+                no password forms or administrative mutation endpoints are exposed here.
+              </p>
+            </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700">Security Password</label>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
-                  className="w-full text-xs px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-slate-900"
-                  required
-                />
+            <div className="p-4 rounded-xl bg-white border border-slate-200 text-xs text-slate-700 space-y-2">
+              <div className="font-semibold text-slate-900 flex items-center gap-1.5">
+                <Database className="w-4 h-4 text-slate-600 shrink-0" />
+                <span>Current MVP Data Governance</span>
               </div>
+              <p className="leading-relaxed">
+                All 10 civic service guides, official links, and dependency mappings are served read-only
+                from audited repository definitions with human-verified source timestamps.
+              </p>
+            </div>
 
-              <Button type="submit" className="w-full text-xs font-semibold">
-                Sign in to Editorial Console
+            <Link href="/services" className="block">
+              <Button className="w-full text-xs font-semibold">
+                Browse Verified Citizen Services →
               </Button>
-            </form>
+            </Link>
           </CardContent>
-          <CardFooter className="text-[11px] text-slate-500 border-t border-slate-100 pt-3">
-            Protected by Rate Limiting, Audit Logging, and Role-Based Access Control (Phase 5).
+          <CardFooter className="text-[11px] text-slate-500 border-t border-slate-200 pt-3">
+            Full RBAC (NextAuth / Argon2id + Audit Logging) scheduled for post-MVP CMS phase.
           </CardFooter>
         </Card>
 
@@ -125,11 +108,11 @@ export default function AdminPage() {
           <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-5 space-y-2 text-xs text-amber-900">
             <h4 className="font-bold flex items-center gap-1.5 text-amber-950">
               <ShieldCheck className="w-4 h-4 text-amber-700" />
-              <span>Security Principle (Prompt Sec. 53)</span>
+              <span>Security Principle</span>
             </h4>
             <p className="leading-relaxed">
               AI models are strictly forbidden from independently publishing or mutating official government requirements.
-              Every published change must be verified against an official gazette by a human reviewer.
+              Every published change must be verified against an official circular by a human reviewer.
             </p>
           </div>
         </div>
