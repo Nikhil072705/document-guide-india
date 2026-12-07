@@ -151,3 +151,18 @@ npm run build
 - **Phase 8:** Multilingual Localization (English & Hindi initial rollout).
 - **Phase 9:** End-to-End Testing & WCAG 2.1 AA Accessibility Audit.
 - **Phase 10:** Production Deployment & Continuous Uptime Monitoring.
+
+
+## Screenshots
+
+### Homepage
+![Homepage](screenshots/Homepage.png)
+
+### Government Services
+![Services](screenshots/Services.png)
+
+### Personalized Checklist
+![Checklist](screenshots/Checklist.png)
+
+### GuideBot
+![GuideBot](screenshots/Guidebot.png)
