@@ -63,26 +63,24 @@ export default function AboutPage() {
       <section id="verification" className="space-y-4">
         <h2 className="text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
           <FileCheck2 className="w-6 h-6 text-slate-700" />
-          <span>7-Tier Source Verification Hierarchy</span>
+          <span>Source Verification Approach</span>
         </h2>
         <p className="text-sm text-slate-600 leading-relaxed">
-          Every requirement in our database is linked to a traceable source. We do not accept secondary blogs,
-          rumors, or social media posts as verified documentation authority.
+          Each service page cites primary government sources (such as official portals, statutory notifications,
+          and departmental circulars) and displays a verification status badge and last-checked date. Where rules or
+          fees vary by State, Union Territory, or municipality, items are flagged for confirmation on the issuing authority&apos;s portal.
         </p>
 
         <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-100 overflow-hidden shadow-xs">
           {[
-            { rank: "Tier 1", source: "Official Government Department Portals", example: "incometax.gov.in, passportindia.gov.in, uidai.gov.in" },
-            { rank: "Tier 2", source: "Official Government Gazette Notifications", example: "Ministry of Road Transport gazette notifications for DL norms" },
-            { rank: "Tier 3", source: "Official Departmental Circulars & Office Memoranda", example: "UIDAI Acceptable Supporting Documents list circular" },
-            { rank: "Tier 4", source: "Official Application Form Instructions (PDFs)", example: "ECI Form 6 statutory instructions" },
-            { rank: "Tier 5", source: "National Service Delivery Framework (ServicePlus)", example: "serviceonline.gov.in e-District templates" },
-            { rank: "Tier 6", source: "Authorized Citizen Facilitation Bodies", example: "CSC, MeeSeva, Jan Seva Kendra published citizen charters" },
-            { rank: "Tier 7", source: "Other Sources", example: "Used strictly for secondary contextual verification; never primary authority" },
+            { rank: "GOVERNMENT_PORTAL", source: "Official Central & State Portals", example: "incometax.gov.in, passportindia.gov.in, uidai.gov.in, voters.eci.gov.in" },
+            { rank: "OFFICIAL_NOTIFICATION", source: "Gazette Notifications & Statutory Rules", example: "CBDT Income-tax Rules 2026, G.S.R. Passport Rules, CMVR 1989, RBD Act 1969" },
+            { rank: "CIRCULAR", source: "Departmental Circulars & Citizen Charters", example: "UIDAI Fee Schedule & Supporting Docs Circular, DoPT OBC NCL Memoranda" },
+            { rank: "DEPARTMENT_PDF", source: "Official Application Instructions & Manuals", example: "ECI Form 6 / Form 8 instructions, State e-District ServicePlus templates" },
           ].map((item, idx) => (
             <div key={idx} className="p-3.5 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-2">
               <div className="flex items-center gap-3">
-                <span className="font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded text-[11px] shrink-0">
+                <span className="font-bold text-slate-900 bg-slate-100 px-2 py-0.5 rounded text-[11px] shrink-0 font-mono">
                   {item.rank}
                 </span>
                 <span className="font-medium text-slate-900">{item.source}</span>
@@ -93,29 +91,34 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Zero Document Storage Policy */}
+      {/* Privacy & Local Browser Storage Policy */}
       <section id="privacy" className="space-y-4">
         <h2 className="text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
           <Lock className="w-6 h-6 text-slate-700" />
-          <span>Zero Identity Document Storage</span>
+          <span>Privacy, Device Storage &amp; AI Disclosure</span>
         </h2>
         <div className="bg-slate-50 border border-slate-200 rounded-xl p-6 space-y-3">
           <p className="text-sm text-slate-700 leading-relaxed">
-            Citizens rightfully worry about uploading sensitive identity credentials online.
-            DocumentGuide India enforces a strict zero-document-storage standard:
+            DocumentGuide India does not collect uploaded identity files, user accounts, or personal identity numbers.
+            At the same time, no online tool carries zero technical risk—follow these data practices carefully:
           </p>
           <ul className="text-xs text-slate-700 space-y-2 list-disc list-inside">
             <li>
-              <strong>No Aadhaar or PAN storage:</strong> We never ask for or store your full 12-digit Aadhaar number, PAN number, or bank details.
+              <strong>No Aadhaar, PAN, OTP, or PIN collection:</strong> Never type your 12-digit Aadhaar number, PAN number,
+              bank details, OTPs, passwords, or DigiLocker PINs into GuideBot or any field on this site.
             </li>
             <li>
-              <strong>No document uploads in MVP:</strong> You simply check boxes (&quot;Have it&quot;, &quot;Need to obtain&quot;, &quot;Need to update&quot;) locally in your browser.
+              <strong>Local device storage (`localStorage`):</strong> Your guest checklist answers and readiness selections
+              (&quot;Have it&quot;, &quot;Need to obtain&quot;, &quot;Need to update&quot;) are stored strictly on your own device/browser
+              via `localStorage` so progress persists across page reloads. You can clear saved service data anytime with Reset Checklist.
             </li>
             <li>
-              <strong>No passwords or OTPs:</strong> We will never ask for your government portal credentials, OTPs, or DigiLocker PINs.
+              <strong>GuideBot AI disclosure:</strong> GuideBot answers questions using deterministic local matching against
+              curated service records by default. If optional server-side OpenAI API integration is configured in a deployment,
+              your chat question (excluding client-side PII blocked before submission) is sent to OpenAI (`api.openai.com`) to format the reply.
             </li>
             <li>
-              <strong>Guest mode by default:</strong> You can search, answer questions, and print your checklist without creating an account.
+              <strong>Guest mode by default:</strong> You can browse all services, complete questionnaires, and print A4 checklists without registration.
             </li>
           </ul>
         </div>

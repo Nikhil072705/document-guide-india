@@ -159,10 +159,16 @@ export default function HomePage() {
                   <span className="truncate">{service.authority}</span>
                 </div>
                 <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-100 text-xs space-y-1">
-                  <div className="flex justify-between text-slate-700">
-                    <span>{t.servicesPage.govtFee}</span>
-                    <span className="font-semibold text-slate-900">
-                      {service.fees.governmentFee === 0 ? t.servicesPage.free : `₹${service.fees.governmentFee}`}
+                  <div className="flex justify-between gap-2 text-slate-700">
+                    <span className="shrink-0">{t.servicesPage.govtFee}</span>
+                    <span className="font-semibold text-slate-900 text-right truncate max-w-[180px]" title={language === "hi" ? service.fees.feeDisplayHi : service.fees.feeDisplayEn}>
+                      {service.fees.feeDisplayEn
+                        ? language === "hi"
+                          ? service.fees.feeDisplayHi || service.fees.feeDisplayEn
+                          : service.fees.feeDisplayEn
+                        : service.fees.governmentFee === 0
+                        ? t.servicesPage.free
+                        : `₹${service.fees.governmentFee}`}
                     </span>
                   </div>
                   <div className="flex justify-between text-slate-700">
@@ -209,8 +215,8 @@ export default function HomePage() {
                 step: "01",
                 titleEn: "Choose Service",
                 titleHi: "सेवा चुनें",
-                descEn: "Search from verified central & state government services.",
-                descHi: "सत्यापित केंद्रीय और राज्य सरकारी सेवाओं में से चुनें।",
+                descEn: "Search curated central & state government guidance.",
+                descHi: "संकलित केंद्रीय और राज्य सरकारी सेवा मार्गदर्शन में से चुनें।",
                 icon: Search,
               },
               {
@@ -224,9 +230,9 @@ export default function HomePage() {
               {
                 step: "03",
                 titleEn: "Personalized List",
-                titleHi: "सटीक चेकलिस्ट",
-                descEn: "Receive exact documents, photo sizes, and original requirements.",
-                descHi: "सटीक दस्तावेज़, फोटो का आकार और मूल प्रतियों की जानकारी पाएं।",
+                titleHi: "व्यक्तिगत चेकलिस्ट",
+                descEn: "Review applicable documents, photo rules, and original/copy needs.",
+                descHi: "अपनी स्थिति के अनुसार लागू दस्तावेज़, फोटो नियम और मूल/फोटोकॉपी आवश्यकताएं देखें।",
                 icon: FileCheck2,
               },
               {
@@ -281,8 +287,8 @@ export default function HomePage() {
           </h2>
           <p className="text-slate-600 text-sm mt-2">
             {language === "hi"
-              ? "कोई विज्ञापन नहीं, कोई दस्तावेज़ भंडारण नहीं, कोई झूठे दावे नहीं। केवल स्पष्ट और सत्यापित नागरिक मार्गदर्शन।"
-              : "No advertisements, no document storage, no fake claims. Just clean, verified civic clarity."}
+              ? "कोई विज्ञापन नहीं, सर्वर पर कोई पहचान दस्तावेज़ संग्रहण नहीं। केवल स्पष्ट, स्रोत-आधारित नागरिक मार्गदर्शन।"
+              : "No advertisements, no server-side identity storage. Clear, source-linked civic guidance."}
           </p>
         </div>
 
@@ -297,7 +303,7 @@ export default function HomePage() {
             <p className="text-sm text-slate-600 leading-relaxed">
               {language === "hi"
                 ? "नियम उम्र, नवीनीकरण या पते के अनुसार बदलते हैं। हमारी प्रश्नावली केवल वही दिखाती है जो आपकी स्थिति पर लागू होता है।"
-                : "Rules vary if you are a minor, renewing, or changing address. Our questionnaire surfaces only what applies to you."}
+                : "Rules vary if you are a minor, renewing, or changing address. Our questionnaire surfaces applicable guidance for your case."}
             </p>
           </div>
 
@@ -306,12 +312,12 @@ export default function HomePage() {
               <ShieldCheck className="w-5 h-5 text-blue-600" />
             </div>
             <h3 className="font-bold text-slate-900 text-lg">
-              {language === "hi" ? "100% आधिकारिक पोर्टलों से सत्यापित" : "100% Sourced from Official Portals"}
+              {language === "hi" ? "आधिकारिक पोर्टलों से संकलित" : "Curated from Official Portals"}
             </h3>
             <p className="text-sm text-slate-600 leading-relaxed">
               {language === "hi"
-                ? "प्रत्येक शुल्क, दस्तावेज़ आवश्यकता और समय-सीमा सरकारी राजपत्रों और आधिकारिक पोर्टलों से सत्यापित की जाती है।"
-                : "Every fee, document requirement, and timeline is cross-referenced with government gazettes and official portals."}
+                ? "शुल्क, दस्तावेज़ और समय-सीमा आधिकारिक सरकारी पोर्टलों व अधिसूचनाओं से ली जाती हैं; राज्य/स्थानीय अंतर स्पष्ट रूप से चिह्नित हैं।"
+                : "Fees, document rules, and indicative timelines are linked to official portals and notifications, with state variations clearly flagged."}
             </p>
           </div>
 
@@ -320,12 +326,12 @@ export default function HomePage() {
               <AlertTriangle className="w-5 h-5 text-amber-600" />
             </div>
             <h3 className="font-bold text-slate-900 text-lg">
-              {language === "hi" ? "शून्य दस्तावेज़ भंडारण (गोपनीयता)" : "Zero Document Storage (Privacy)"}
+              {language === "hi" ? "न्यूनतम-डेटा गोपनीयता डिज़ाइन" : "Minimal-Data Privacy Design"}
             </h3>
             <p className="text-sm text-slate-600 leading-relaxed">
               {language === "hi"
-                ? "हम कभी भी आपका आधार नंबर, पैन विवरण या पासवर्ड नहीं मांगते या संग्रहीत करते। शून्य गोपनीयता जोखिम।"
-                : "We never ask for or store your Aadhaar number, PAN card, or passwords. Zero privacy risks."}
+                ? "हम आधार/पैन नंबर, ओटीपी, पासवर्ड या डिजिलॉकर पिन नहीं मांगते। चेकलिस्ट प्रगति केवल आपके डिवाइस के ब्राउज़र में सहेजी जाती है।"
+                : "We never ask for Aadhaar/PAN numbers, OTPs, passwords, or DigiLocker PINs. Checklist state stays locally on your device."}
             </p>
           </div>
         </div>

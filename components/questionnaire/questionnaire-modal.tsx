@@ -223,9 +223,13 @@ function QuestionnaireModalContent({
               <h2 className="text-lg font-bold text-black">
                 {language === "hi" ? checklist.serviceNameHi : checklist.serviceNameEn}
               </h2>
-              <span className="font-bold text-sm">
+              <span className="font-bold text-sm text-right">
                 {language === "hi" ? "सरकारी शुल्क: " : "Govt Fee: "}
-                {checklist.governmentFee === 0
+                {checklist.feeDisplayEn
+                  ? language === "hi"
+                    ? checklist.feeDisplayHi || checklist.feeDisplayEn
+                    : checklist.feeDisplayEn
+                  : checklist.governmentFee === 0
                   ? language === "hi"
                     ? "निःशुल्क (₹0)"
                     : "Free (₹0)"
@@ -439,7 +443,11 @@ function QuestionnaireModalContent({
                     <span className="text-xs bg-slate-800 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 font-semibold flex items-center gap-1.5">
                       <IndianRupee className="w-3.5 h-3.5 text-amber-400" />
                       <span>
-                        {checklist.governmentFee === 0
+                        {checklist.feeDisplayEn
+                          ? language === "hi"
+                            ? checklist.feeDisplayHi || checklist.feeDisplayEn
+                            : checklist.feeDisplayEn
+                          : checklist.governmentFee === 0
                           ? t.servicesPage.free
                           : `₹${checklist.governmentFee}`}
                       </span>

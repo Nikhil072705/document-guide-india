@@ -176,8 +176,14 @@ function ServiceDetailInner() {
             <IndianRupee className="w-3.5 h-3.5 text-slate-400" />
             {language === "hi" ? "आधिकारिक सरकारी शुल्क" : "Official Government Fee"}
           </span>
-          <span className="text-2xl font-bold text-slate-950 block">
-            {service.fees.governmentFee === 0 ? t.servicesPage.free : `₹${service.fees.governmentFee}`}
+          <span className={service.fees.feeDisplayEn ? "text-sm sm:text-base font-bold text-slate-950 block leading-snug" : "text-2xl font-bold text-slate-950 block"}>
+            {service.fees.feeDisplayEn
+              ? language === "hi"
+                ? service.fees.feeDisplayHi || service.fees.feeDisplayEn
+                : service.fees.feeDisplayEn
+              : service.fees.governmentFee === 0
+              ? t.servicesPage.free
+              : `₹${service.fees.governmentFee}`}
           </span>
           {service.fees.additionalChargesNote && (
             <p className="text-[11px] text-slate-500">{service.fees.additionalChargesNote}</p>
@@ -216,6 +222,60 @@ function ServiceDetailInner() {
           </p>
         </div>
       </section>
+
+      {/* Channel & GST Fee Breakdown Schedule (when multiple channels/modes exist) */}
+      {service.fees.feeBreakdown && service.fees.feeBreakdown.length > 0 && (
+        <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-3 print:hidden" aria-label="Fee Breakdown Schedule">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 className="text-base sm:text-lg font-bold text-slate-950 flex items-center gap-2">
+                <IndianRupee className="w-4 h-4 text-slate-700" />
+                <span>
+                  {language === "hi"
+                    ? "आधिकारिक शुल्क तालिका (चैनल, मोड व GST अनुसार)"
+                    : "Official Fee Breakdown by Channel, Mode & GST"}
+                </span>
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">{service.fees.paymentMethod}</p>
+            </div>
+            <span className="text-[11px] text-slate-500 shrink-0">
+              {language === "hi" ? "अंतिम सत्यापन: " : "Fee verified: "}
+              {service.fees.lastVerifiedAt.split("T")[0]}
+            </span>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200 bg-slate-50 text-slate-700">
+                  <th className="py-2.5 px-3 font-semibold">{language === "hi" ? "आवेदन चैनल / श्रेणी" : "Channel & Address"}</th>
+                  <th className="py-2.5 px-3 font-semibold">{language === "hi" ? "आवेदन प्रकार व पात्रता" : "Mode & Eligibility"}</th>
+                  <th className="py-2.5 px-3 font-semibold">{language === "hi" ? "प्रोसेसिंग व GST" : "Processing & GST"}</th>
+                  <th className="py-2.5 px-3 font-semibold">{language === "hi" ? "कुल देय शुल्क" : "Total Fee"}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {service.fees.feeBreakdown.map((row, rIdx) => (
+                  <tr key={rIdx} className="hover:bg-slate-50/60">
+                    <td className="py-2.5 px-3 font-semibold text-slate-900 align-top">
+                      {language === "hi" ? row.channelHi : row.channelEn}
+                    </td>
+                    <td className="py-2.5 px-3 text-slate-700 align-top">
+                      {language === "hi" ? row.modeHi : row.modeEn}
+                    </td>
+                    <td className="py-2.5 px-3 text-slate-600 align-top">
+                      {(language === "hi" ? row.gstNoteHi : row.gstNoteEn) || "—"}
+                    </td>
+                    <td className="py-2.5 px-3 font-bold text-slate-950 align-top whitespace-nowrap">
+                      {language === "hi" ? row.totalFeeHi : row.totalFeeEn}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       {/* State / Local Jurisdiction Variation Notice */}
       {(service.scope === "STATE" || service.scope === "CONCURRENT") && (
@@ -469,13 +529,49 @@ function ServiceDetailInner() {
           </span>
         </div>
         <p className="leading-relaxed">
-          Information for this service is strictly curated from official government publications,
-          departmental circulars, and the official portal of{" "}
-          <strong className="text-slate-900">{service.authority}</strong>.
+          {language === "hi" ? (
+            <>
+              इस सेवा की जानकारी आधिकारिक पोर्टलों, अधिसूचनाओं और परिपत्रों से संकलित है ({" "}
+              <strong className="text-slate-900">{service.authority}</strong> )। राज्य/स्थानीय नियमों व शुल्क में परिवर्तन की अंतिम पुष्टि संबंधित आधिकारिक पोर्टल पर अवश्य करें।
+            </>
+          ) : (
+            <>
+              Information for this service is curated from official government publications, statutory rules, and circulars of{" "}
+              <strong className="text-slate-900">{service.authority}</strong>. Always confirm final local/state variations directly on the linked official portal before applying.
+            </>
+          )}
         </p>
-        <div className="pt-1">
+        <div className="pt-1 flex flex-wrap gap-2">
           <SourceBadge authority={service.authority} url={service.officialServiceUrl} />
+          {service.officialInformationUrl && service.officialInformationUrl !== service.officialServiceUrl && (
+            <SourceBadge authority="Authorized Service Portal" url={service.officialInformationUrl} />
+          )}
         </div>
+        {service.sources && service.sources.length > 0 && (
+          <ul className="pt-2 border-t border-slate-200 space-y-2 text-[11px] text-slate-600">
+            {service.sources.map((src) => (
+              <li key={src.sourceId} className="space-y-0.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <a
+                    href={src.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-blue-800 hover:underline font-medium"
+                  >
+                    {src.sourceTitle} — {src.sourceAuthority}
+                  </a>
+                  <span className="text-slate-500">({src.verifiedAt.split("T")[0]})</span>
+                </div>
+                {src.supportedInfo && (
+                  <p className="text-[11px] text-slate-500">
+                    {language === "hi" ? "समर्थित जानकारी: " : "Supports: "}
+                    {src.supportedInfo}
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </div>
   );

@@ -19,6 +19,7 @@ export interface ServiceSource {
   sourceUrl: string;
   sourceTitle: string;
   sourceAuthority: string;
+  supportedInfo?: string;
   retrievedAt: string;
   verifiedAt: string;
   verifiedBy: string;
@@ -56,11 +57,26 @@ export interface ProcessStep {
   requiredDocuments?: string[];
 }
 
+export interface FeeLineItem {
+  channelEn: string;
+  channelHi: string;
+  modeEn: string;
+  modeHi: string;
+  baseFee?: number;
+  gstNoteEn?: string;
+  gstNoteHi?: string;
+  totalFeeEn: string;
+  totalFeeHi: string;
+}
+
 export interface ServiceFees {
   governmentFee: number;
+  feeDisplayEn?: string;
+  feeDisplayHi?: string;
   serviceFee: number;
   paymentMethod: string;
   additionalChargesNote?: string;
+  feeBreakdown?: FeeLineItem[];
   lastVerifiedAt: string;
 }
 

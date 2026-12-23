@@ -254,9 +254,13 @@ export function InteractiveChecklist({
               <h2 className="text-lg font-bold text-black">
                 {language === "hi" ? checklist.serviceNameHi : checklist.serviceNameEn}
               </h2>
-              <span className="font-bold text-sm">
+              <span className="font-bold text-sm text-right">
                 {language === "hi" ? "सरकारी शुल्क: " : "Govt Fee: "}
-                {checklist.governmentFee === 0
+                {checklist.feeDisplayEn
+                  ? language === "hi"
+                    ? checklist.feeDisplayHi || checklist.feeDisplayEn
+                    : checklist.feeDisplayEn
+                  : checklist.governmentFee === 0
                   ? language === "hi"
                     ? "निःशुल्क (₹0)"
                     : "Free (₹0)"
@@ -499,7 +503,15 @@ export function InteractiveChecklist({
                 <div className="flex items-center gap-4">
                   <span className="flex items-center gap-1.5 font-semibold text-white">
                     <IndianRupee className="w-3.5 h-3.5 text-amber-400" />
-                    <span>{checklist.governmentFee === 0 ? t.servicesPage.free : `₹${checklist.governmentFee}`}</span>
+                    <span>
+                      {checklist.feeDisplayEn
+                        ? language === "hi"
+                          ? checklist.feeDisplayHi || checklist.feeDisplayEn
+                          : checklist.feeDisplayEn
+                        : checklist.governmentFee === 0
+                        ? t.servicesPage.free
+                        : `₹${checklist.governmentFee}`}
+                    </span>
                   </span>
                   <span className="flex items-center gap-1.5">
                     <Clock className="w-3.5 h-3.5 text-slate-400" />

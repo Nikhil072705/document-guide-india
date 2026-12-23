@@ -233,10 +233,28 @@ export function DocumentDependencyChain({
               </span>
 
               <div className="grid grid-cols-1 gap-2.5">
-                {chain.providers.map((provider, pIdx) => {
+                {(() => {
+                  const currentSlug = serviceSlug || originServiceSlug || "";
+                  const visibleProviders = chain.providers.filter(
+                    (provider) => !(provider.isCircular && provider.serviceSlug === currentSlug)
+                  );
+                  if (visibleProviders.length === 0) {
+                    return (
+                      <div className="bg-white border border-slate-200 rounded-xl p-3 text-xs text-slate-600">
+                        {language === "hi"
+                          ? DOCUMENT_REGISTRY[chain.docId]?.officialHowToObtainHi || "यह दस्तावेज़ संबंधित प्राधिकरण के माध्यम से सीधे प्राप्त किया जाता है।"
+                          : DOCUMENT_REGISTRY[chain.docId]?.officialHowToObtainEn || "Obtain this document directly through the designated issuing authority."}
+                      </div>
+                    );
+                  }
+                  return visibleProviders.map((provider, pIdx) => {
                   const nodeKey = `${chain.docId}_${provider.serviceSlug}`;
                   const isExpanded = expandedNodes[nodeKey] ?? true;
-                  const hasChildren = provider.childDependencies && provider.childDependencies.length > 0;
+                  const nonCircularChildren = (provider.childDependencies || []).map((childNode) => ({
+                    ...childNode,
+                    providers: childNode.providers.filter((cp) => !cp.isCircular),
+                  }));
+                  const hasChildren = nonCircularChildren.length > 0;
 
                   return (
                     <div
@@ -267,20 +285,22 @@ export function DocumentDependencyChain({
                           </div>
                         </div>
 
-                        {/* Action buttons */}
-                        <div className="flex items-center gap-2 shrink-0 pt-1 sm:pt-0">
-                          <Link
-                            href={`/services/${provider.serviceSlug}?returnTo=${serviceSlug || originServiceSlug || ""}&originDoc=${chain.docId}`}
-                            onClick={() => {
-                              if (onClose) onClose();
-                              if (onNavigateToService) onNavigateToService(provider.serviceSlug);
-                            }}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition-colors cursor-pointer"
-                          >
-                            <span>{language === "hi" ? "चेकलिस्ट देखें" : "View Checklist"}</span>
-                            <ArrowRight className="w-3.5 h-3.5" />
-                          </Link>
-                        </div>
+                        {/* Action buttons (never link directly back into a circular loop) */}
+                        {!provider.isCircular && (
+                          <div className="flex items-center gap-2 shrink-0 pt-1 sm:pt-0">
+                            <Link
+                              href={`/services/${provider.serviceSlug}?returnTo=${serviceSlug || originServiceSlug || ""}&originDoc=${chain.docId}`}
+                              onClick={() => {
+                                if (onClose) onClose();
+                                if (onNavigateToService) onNavigateToService(provider.serviceSlug);
+                              }}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition-colors cursor-pointer"
+                            >
+                              <span>{language === "hi" ? "चेकलिस्ट देखें" : "View Checklist"}</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </Link>
+                          </div>
+                        )}
                       </div>
 
                       {/* Circular Dependency Shield Indicator */}
@@ -310,14 +330,14 @@ export function DocumentDependencyChain({
                             )}
                             <span>
                               {language === "hi"
-                                ? `चरण 2 पूर्व-अपेक्षाएं (${provider.childDependencies.length} दस्तावेज़)`
-                                : `Level 2 Prerequisites for ${provider.serviceNameEn} (${provider.childDependencies.length} docs)`}
+                                ? `चरण 2 पूर्व-अपेक्षाएं (${nonCircularChildren.length} दस्तावेज़)`
+                                : `Level 2 Prerequisites for ${provider.serviceNameEn} (${nonCircularChildren.length} docs)`}
                             </span>
                           </button>
 
                           {isExpanded && (
                             <div className="pl-3 border-l-2 border-blue-200 space-y-2 pt-1">
-                              {provider.childDependencies.map((childNode, chIdx) => (
+                              {nonCircularChildren.map((childNode, chIdx) => (
                                 <div
                                   key={chIdx}
                                   className="bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs space-y-1"
@@ -363,7 +383,8 @@ export function DocumentDependencyChain({
                       )}
                     </div>
                   );
-                })}
+                  });
+                })()}
               </div>
             </div>
           </div>

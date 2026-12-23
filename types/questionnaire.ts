@@ -40,6 +40,8 @@ export interface ChecklistResult {
   scenarioTitleEn: string;
   scenarioTitleHi: string;
   governmentFee: number;
+  feeDisplayEn?: string;
+  feeDisplayHi?: string;
   expectedTimelineEn: string;
   expectedTimelineHi: string;
   officialPortalUrl: string;

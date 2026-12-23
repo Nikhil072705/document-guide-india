@@ -325,8 +325,17 @@ function ServicesContent() {
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div className="border border-slate-200 rounded-md p-2 bg-white">
                     <span className="text-slate-700 text-[11px] block">{t.servicesPage.govtFee}</span>
-                    <span className="font-bold text-slate-950 text-sm">
-                      {service.fees.governmentFee === 0 ? t.servicesPage.free : `₹${service.fees.governmentFee}`}
+                    <span
+                      className={`font-bold text-slate-950 block ${service.fees.feeDisplayEn ? "text-xs truncate" : "text-sm"}`}
+                      title={language === "hi" ? service.fees.feeDisplayHi : service.fees.feeDisplayEn}
+                    >
+                      {service.fees.feeDisplayEn
+                        ? language === "hi"
+                          ? service.fees.feeDisplayHi || service.fees.feeDisplayEn
+                          : service.fees.feeDisplayEn
+                        : service.fees.governmentFee === 0
+                        ? t.servicesPage.free
+                        : `₹${service.fees.governmentFee}`}
                     </span>
                   </div>
                   <div className="border border-slate-200 rounded-md p-2 bg-white">

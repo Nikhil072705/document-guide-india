@@ -7,10 +7,10 @@ interface ChatMessage {
   content: string;
 }
 
-// Sensitive PII detection patterns (never process or forward Aadhaar, PAN, OTP, passwords)
+// Sensitive PII detection patterns (never process or forward Aadhaar, PAN, OTP, passwords, DigiLocker PINs)
 const AADHAAR_REGEX = /\b\d{4}\s?\d{4}\s?\d{4}\b/;
 const PAN_REGEX = /\b[A-Z]{5}[0-9]{4}[A-Z]{1}\b/i;
-const OTP_PASSWORD_REGEX = /\b(otp|password|passcode|pin|cvv)\b/i;
+const OTP_PASSWORD_REGEX = /\b(otp|password|passcode|digilocker\s*pin|pin\s*[:=]?\s*\d{4,6}|cvv)\b/i;
 
 // Lightweight in-memory rate limiter per client IP (20 requests per 60 seconds)
 const RATE_LIMIT_WINDOW_MS = 60_000;
@@ -55,11 +55,11 @@ function findRelevantService(query: string): ServiceItem | null {
   const q = query.toLowerCase();
 
   const keywordMap: Array<{ id: string; terms: string[] }> = [
-    { id: "pan-card", terms: ["pan", "e-pan", "epan", "49a", "पैन", "ई-पैन"] },
-    { id: "passport", terms: ["passport", "psk", "popsk", "tatkaal", "ecr", "पासपोर्ट", "तत्काल"] },
-    { id: "aadhaar-update", terms: ["aadhaar", "aadhar", "uidai", "myaadhaar", "biometric", "आधार", "बायोमेट्रिक", "मोबाइल"] },
-    { id: "driving-licence", terms: ["driving", "licence", "license", "llr", "learner", "sarathi", "parivahan", "rto", "dl", "ड्राइविंग", "लाइसेंस", "लर्नर"] },
-    { id: "voter-id", terms: ["voter", "epic", "election", "form 6", "eci", "मतदाता", "वोटर", "निर्वाचन"] },
+    { id: "pan-card", terms: ["pan", "e-pan", "epan", "49a", "form 93", "form 94", "form 95", "form 96", "cr-01", "cr-02", "protean", "utiitsl", "पैन", "ई-पैन", "फॉर्म 93"] },
+    { id: "passport", terms: ["passport", "psk", "popsk", "tatkaal", "ecr", "non-ecr", "reissue", "36-page", "60-page", "पासपोर्ट", "तत्काल"] },
+    { id: "aadhaar-update", terms: ["aadhaar", "aadhar", "uidai", "myaadhaar", "biometric", "mbu", "pvc", "आधार", "बायोमेट्रिक", "आधार मोबाइल", "पीवीसी"] },
+    { id: "driving-licence", terms: ["driving", "licence", "license", "llr", "learner", "sarathi", "parivahan", "rto", "dl", "form 1a", "ड्राइविंग", "लाइसेंस", "लर्नर"] },
+    { id: "voter-id", terms: ["voter", "epic", "election", "form 6", "form 8", "eci", "qualifying date", "मतदाता", "वोटर", "निर्वाचन"] },
     { id: "birth-certificate", terms: ["birth", "crs", "rbd", "newborn", "जन्म"] },
     { id: "income-certificate", terms: ["income", "salary", "ews", "patwari", "tehsil", "आय"] },
     { id: "domicile-certificate", terms: ["domicile", "residence", "निवास", "अधिवास"] },
@@ -154,8 +154,8 @@ export async function POST(req: NextRequest) {
     if (hasPii) {
       const piiWarning =
         language === "hi"
-          ? "⚠️ **सुरक्षा चेतावनी:** कृपया गाइडबॉट के साथ कभी भी अपना आधार नंबर, पैन नंबर, बैंक विवरण, पासवर्ड या ओटीपी साझा न करें। आपकी गोपनीयता की सुरक्षा के लिए यह चैट संवेदनशील डेटा संग्रहीत या संसाधित नहीं करती है।\n\nकृपया केवल यह बताएं कि आपको किस सरकारी सेवा या दस्तावेज़ के नियमों की आवश्यकता है।"
-          : "⚠️ **Security & Privacy Warning:** Please NEVER share your 12-digit Aadhaar number, PAN credentials, passwords, bank details, or OTPs with GuideBot. To protect citizen privacy, we do not process or store sensitive identification data.\n\nHow else can I guide you regarding official document requirements?";
+          ? "⚠️ **सुरक्षा चेतावनी:** कृपया गाइडबॉट के साथ कभी भी अपना आधार नंबर, पैन नंबर, बैंक विवरण, पासवर्ड, डिजिलॉकर पिन (DigiLocker PIN) या ओटीपी साझा न करें। आपकी गोपनीयता की सुरक्षा के लिए यह चैट संवेदनशील डेटा संग्रहीत या संसाधित नहीं करती है।\n\nकृपया केवल यह बताएं कि आपको किस सरकारी सेवा या दस्तावेज़ के नियमों की आवश्यकता है।"
+          : "⚠️ **Security & Privacy Warning:** Please NEVER share your 12-digit Aadhaar number, PAN credentials, passwords, DigiLocker PINs, bank details, or OTPs with GuideBot. To protect citizen privacy, we do not process or store sensitive identification data.\n\nHow else can I guide you regarding official document requirements?";
 
       return NextResponse.json({
         reply: piiWarning,
@@ -173,16 +173,21 @@ export async function POST(req: NextRequest) {
     const apiKey = process.env.OPENAI_API_KEY;
     if (apiKey && apiKey.startsWith("sk-")) {
       try {
-        const systemPrompt = `You are GuideBot, an expert Indian government document assistant.
-You strictly answer using ONLY verified government facts from the grounding data below. NEVER invent fees, URLs, timelines, or state rules.
-If a detail depends on the user's State/UT or local authority (e.g., state-specific e-District portal, municipal late fee, or police clearance fee), explicitly state that it varies by state and advise verifying on the official portal.
-If the user asks about a service NOT in the 10 verified MVP services, state clearly that you do not have verified data for that service yet instead of guessing.
+        const systemPrompt = `You are GuideBot, an informational Indian government document preparation assistant.
+You strictly answer using ONLY curated government facts from the grounding data below. NEVER invent fees, forms, URLs, timelines, or state rules.
+Rules:
+- Clearly distinguish statutory/official rules from indicative timeline estimates and general guidance.
+- Never claim an application has been submitted, approved, or filed—you only provide preparation guidance.
+- Never ask for Aadhaar numbers, PAN numbers, OTPs, passwords, or DigiLocker PINs.
+- If a detail depends on the user's State/UT or local authority (e.g., e-District fee, smart-card fee, municipal late fee, or police clearance fee), explicitly state that it varies by State/local body and advise confirming on the linked official portal.
+- If the user asks about a service NOT in the 10 curated MVP services, state clearly that you do not have verified data for that service yet instead of guessing.
 Always include:
-1. Situation summary
+1. Situation summary & applicable official form(s)
 2. Required documents (✓ ...)
-3. Official Government Fee (and state variation caveat if applicable)
-4. Expected Timeline
-5. Official portal URL and last verified date
+3. Fee schedule by channel/category (and state variation caveat if applicable)
+4. Indicative timeline / statutory period
+5. Official portal URL, source link(s), and last verified date
+6. Brief reminder that this is informational guidance only and final confirmation should be checked on the official portal.
 Format in ${language === "hi" ? "clean Hindi" : "clean English"}.
 Grounding Service Data: ${JSON.stringify(matchedService || MVP_SERVICES.map((s) => ({ id: s.id, name: s.name, scope: s.scope, officialServiceUrl: s.officialServiceUrl })))}`;
 
@@ -235,20 +240,55 @@ Grounding Service Data: ${JSON.stringify(matchedService || MVP_SERVICES.map((s) 
           : "\n\n**State / Local Variation Notice:** Because this service is administered at the State/UT or local level, exact portals, stamp charges, and turnaround times vary by state. Verify final local rules on your official state portal before applying."
         : "";
 
+      const feeTextHi = matchedService.fees.feeDisplayHi
+        ? matchedService.fees.feeDisplayHi
+        : matchedService.fees.governmentFee === 0
+        ? "निःशुल्क (₹0)"
+        : `₹${matchedService.fees.governmentFee}`;
+
+      const feeTextEn = matchedService.fees.feeDisplayEn
+        ? matchedService.fees.feeDisplayEn
+        : matchedService.fees.governmentFee === 0
+        ? "Free (₹0)"
+        : `₹${matchedService.fees.governmentFee}`;
+
+      const feeLines = matchedService.fees.feeBreakdown?.length
+        ? "\n" +
+          matchedService.fees.feeBreakdown
+            .slice(0, 4)
+            .map((item) =>
+              isHindi
+                ? `• ${item.channelHi}: **${item.totalFeeHi}**`
+                : `• ${item.channelEn}: **${item.totalFeeEn}**`
+            )
+            .join("\n")
+        : "";
+
+      const sourceLinks = matchedService.sources?.length
+        ? matchedService.sources
+            .slice(0, 2)
+            .map((s) => `[${s.sourceTitle}](${s.sourceUrl})`)
+            .join(" | ")
+        : matchedService.officialServiceUrl;
+
+      const guidanceDisclaimer = isHindi
+        ? "_सूचना: यह केवल दस्तावेज़ तैयारी मार्गदर्शन है—दस्तावेज़ गाइड कोई सरकारी आवेदन जमा नहीं करता। अंतिम नियम हमेशा आधिकारिक पोर्टल पर जांचें और कभी भी आधार/पैन नंबर, OTP या DigiLocker PIN साझा न करें।_"
+        : "_Guidance Notice: This is informational preparation guidance only—DocumentGuide does not file or submit applications. Always confirm final rules on the official portal and never share Aadhaar/PAN numbers, OTPs, or DigiLocker PINs._";
+
       const reply = isHindi
         ? `### आपकी स्थिति: **${matchedService.name}** आवेदन
 
 **आवश्यक दस्तावेज़ (Documents you need):**
 ${matchedService.requirementsSummary.map((r) => `✓ ${r}`).join("\n")}
 
-**सरकारी शुल्क (Official Fee):**
-${matchedService.fees.governmentFee === 0 ? "निःशुल्क (₹0)" : `₹${matchedService.fees.governmentFee}`} ${
+**सरकारी शुल्क व श्रेणी विवरण (Official Fee & Breakdown):**
+${feeTextHi} ${
             matchedService.fees.additionalChargesNote
               ? `*(${matchedService.fees.additionalChargesNote})*`
               : ""
-          }
+          }${feeLines}
 
-**अनुमानित समय-सीमा (Timeline):**
+**अनुमानित समय-सीमा / वैधानिक अवधि (Timeline):**
 ${matchedService.processingTimeNote}
 
 **सावधानियां (Common Mistakes to Avoid):**
@@ -256,20 +296,22 @@ ${matchedService.commonMistakes.map((m) => `• ${m}`).join("\n")}${stateNote}
 
 ---
 **आधिकारिक सरकारी पोर्टल:** ${matchedService.authority} (${matchedService.officialServiceUrl})
-**सत्यापन तिथि:** ${matchedService.lastVerifiedAt.split("T")[0]}`
+**संदर्भ स्रोत:** ${sourceLinks}
+**सत्यापन तिथि:** ${matchedService.lastVerifiedAt.split("T")[0]}
+${guidanceDisclaimer}`
         : `### Your Situation: **${matchedService.name}**
 
 **Documents You Need:**
 ${matchedService.requirementsSummary.map((r) => `✓ ${r}`).join("\n")}
 
-**Government Fee:**
-${matchedService.fees.governmentFee === 0 ? "Free (₹0)" : `₹${matchedService.fees.governmentFee}`} ${
+**Government Fee & Channel Breakdown:**
+${feeTextEn} ${
             matchedService.fees.additionalChargesNote
               ? `*(${matchedService.fees.additionalChargesNote})*`
               : ""
-          }
+          }${feeLines}
 
-**Expected Processing Timeline:**
+**Indicative Timeline / Statutory Period:**
 ${matchedService.processingTimeNote}
 
 **Common Mistakes to Avoid:**
@@ -277,7 +319,9 @@ ${matchedService.commonMistakes.map((m) => `• ${m}`).join("\n")}${stateNote}
 
 ---
 **Official Government Portal:** ${matchedService.authority} (${matchedService.officialServiceUrl})
-**Verified On:** ${matchedService.lastVerifiedAt.split("T")[0]}`;
+**Official Sources:** ${sourceLinks}
+**Verified On:** ${matchedService.lastVerifiedAt.split("T")[0]}
+${guidanceDisclaimer}`;
 
       return NextResponse.json({
         reply,

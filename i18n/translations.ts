@@ -115,11 +115,11 @@ export const translations: Record<Language, TranslationDictionary> = {
       adminPortal: "Admin Portal",
     },
     hero: {
-      badge: "Zero-Guesswork Document Readiness for Indian Citizens",
+      badge: "Official-Source Document Preparation for Indian Citizens",
       headlinePart1: "Know what you need",
       headlineHighlight: "before you go.",
       subtitle:
-        "Never arrive at a government office or portal missing a photocopy, photo, or eligibility proof. Find verified requirements, real government fees, and official links in seconds.",
+        "Reduce avoidable office trips over missing photocopies, photos, or eligibility proofs. Check applicable requirements, fee breakdowns, and official portal links in seconds.",
       searchPlaceholder: "What do you want to apply for? (e.g. Passport, PAN Card, DL...)",
       searchButton: "Find My Documents",
       popularLabel: "Popular:",
@@ -174,7 +174,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       startOver: "Start Over",
     },
     footer: {
-      desc: "Empowering Indian citizens with clear, pre-verified document checklists, step-by-step processes, official fee schedules, and direct links to official government portals.",
+      desc: "Helping Indian citizens navigate government document checklists, step-by-step processes, official fee schedules, and direct links to official government portals.",
       coreServices: "Core Services",
       trustStandards: "Trust & Transparency",
       citizenNoticeTitle: "Notice to Citizens",
@@ -207,11 +207,11 @@ export const translations: Record<Language, TranslationDictionary> = {
       adminPortal: "व्यवस्थापक पोर्टल",
     },
     hero: {
-      badge: "भारतीय नागरिकों के लिए बिना किसी उलझन के दस्तावेज़ तैयारी",
+      badge: "भारतीय नागरिकों के लिए आधिकारिक-स्रोत आधारित दस्तावेज़ तैयारी",
       headlinePart1: "जाने से पहले जानें",
       headlineHighlight: "कि आपको क्या चाहिए।",
       subtitle:
-        "किसी सरकारी कार्यालय या पोर्टल पर पहुँचकर फोटोकॉपी, फोटो या पात्रता प्रमाण की कमी से वापस न लौटें। सत्यापित आवश्यकताएं, असली सरकारी शुल्क और आधिकारिक लिंक कुछ ही सेकंड में पाएं।",
+        "किसी सरकारी कार्यालय या पोर्टल पर फोटोकॉपी, फोटो या पात्रता प्रमाण की कमी से बचने के लिए तैयारी करें। लागू आवश्यकताएं, शुल्क विवरण और आधिकारिक लिंक कुछ ही सेकंड में देखें।",
       searchPlaceholder: "आप किस सेवा के लिए आवेदन करना चाहते हैं? (उदा. पासपोर्ट, पैन कार्ड, डीएल...)",
       searchButton: "दस्तावेज़ खोजें",
       popularLabel: "लोकप्रिय सेवाएं:",
@@ -266,7 +266,7 @@ export const translations: Record<Language, TranslationDictionary> = {
       startOver: "पुनः शुरू करें",
     },
     footer: {
-      desc: "भारतीय नागरिकों को स्पष्ट, पूर्व-सत्यापित दस्तावेज़ चेकलिस्ट, चरण-दर-चरण प्रक्रिया, आधिकारिक शुल्क और आधिकारिक सरकारी पोर्टलों के सीधे लिंक के साथ सशक्त बनाना।",
+      desc: "भारतीय नागरिकों को स्पष्ट, स्रोत-आधारित दस्तावेज़ चेकलिस्ट, चरण-दर-चरण प्रक्रिया, आधिकारिक शुल्क और सरकारी पोर्टलों के सीधे लिंक के साथ मार्गदर्शन।",
       coreServices: "प्रमुख सेवाएं",
       trustStandards: "विश्वसनीयता और पारदर्शिता",
       citizenNoticeTitle: "नागरिकों के लिए आवश्यक सूचना",

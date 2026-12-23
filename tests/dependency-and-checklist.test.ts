@@ -192,3 +192,90 @@ test("MVP Services: Official Sources, Portals, and Dependency Chains Coverage", 
     assert.ok(directDocIds.length >= 1, `${service.id} must have mapped prerequisite doc IDs`);
   }
 });
+
+test("PAN Card Accuracy Audit: Form 93, Minor vs Instant e-PAN, and Channel Fees", () => {
+  const panService = MVP_SERVICES.find((s) => s.id === "pan-card");
+  assert.ok(panService, "pan-card service must exist");
+  assert.equal(panService.lastVerifiedAt, "2026-12-15T00:00:00Z");
+  assert.ok(panService.fees.feeDisplayEn && panService.fees.feeBreakdown && panService.fees.feeBreakdown.length >= 4);
+
+  // Instant e-PAN: adult-only, ₹0
+  const instantRes = evaluateChecklist("pan-card", { pan_type: "instant_epan", aadhaar_linked: "yes_linked" });
+  assert.equal(instantRes.governmentFee, 0);
+  assert.ok(instantRes.tipsEn.some((t) => t.toLowerCase().includes("not available to minors")));
+
+  // Minor PAN: separated via Form 93 Representative Assessee, non-zero fee
+  const minorRes = evaluateChecklist("pan-card", { pan_type: "minor_pan", aadhaar_linked: "not_linked" });
+  assert.equal(minorRes.governmentFee, 107);
+  assert.ok(minorRes.scenarioTitleEn.includes("Form 93"));
+  assert.ok(minorRes.items.some((i) => i.nameEn.includes("Guardian")));
+
+  // Paperless vs Physical Form 93
+  const paperlessRes = evaluateChecklist("pan-card", { pan_type: "physical_pan", aadhaar_linked: "yes_linked" });
+  assert.equal(paperlessRes.governmentFee, 101);
+  const physicalRes = evaluateChecklist("pan-card", { pan_type: "physical_pan", aadhaar_linked: "not_linked" });
+  assert.equal(physicalRes.governmentFee, 107);
+
+  // Reprint vs Correction (CR-01)
+  const reprintRes = evaluateChecklist("pan-card", { pan_type: "reprint_only", aadhaar_linked: "yes_linked" });
+  assert.equal(reprintRes.governmentFee, 50);
+  const correctionRes = evaluateChecklist("pan-card", { pan_type: "correction_pan", aadhaar_linked: "yes_linked" });
+  assert.equal(correctionRes.governmentFee, 101);
+  assert.ok(correctionRes.scenarioTitleEn.includes("CR-01"));
+});
+
+test("Complete 10-Service Accuracy Audit Invariants", () => {
+  // 1. Passport: July 2026 G.S.R. 516(E) fees & Oct 2023 DOB rule (Aadhaar not standalone DOB proof)
+  const passAdult = evaluateChecklist("passport", { passport_type: "fresh", applicant_category: "adult_36", scheme_type: "normal" });
+  assert.equal(passAdult.governmentFee, 2500);
+  const passTatkaal = evaluateChecklist("passport", { passport_type: "fresh", applicant_category: "adult_60", scheme_type: "tatkaal" });
+  assert.equal(passTatkaal.governmentFee, 6000);
+  const passMinor = evaluateChecklist("passport", { passport_type: "fresh", applicant_category: "minor_36", scheme_type: "normal" });
+  assert.equal(passMinor.governmentFee, 1750);
+  const dobItem = passAdult.items.find((i) => i.id === "pass-doc-2");
+  assert.ok(dobItem && dobItem.descriptionEn.includes("1 Oct 2023"));
+  assert.ok(!dobItem.alternativesEn.some((a) => a === "Aadhaar Card"));
+
+  // 2. Aadhaar: UIDAI ₹0 / ₹75 / ₹125 fee structure
+  assert.equal(evaluateChecklist("aadhaar-update", { update_field: "doc_update" }).governmentFee, 0);
+  assert.equal(evaluateChecklist("aadhaar-update", { update_field: "biometrics_child" }).governmentFee, 0);
+  assert.equal(evaluateChecklist("aadhaar-update", { update_field: "address_only" }).governmentFee, 75);
+  assert.equal(evaluateChecklist("aadhaar-update", { update_field: "biometrics_adult" }).governmentFee, 125);
+  const addrDoc = DOCUMENT_REGISTRY["doc-address-proof"];
+  const aadhAddrProv = addrDoc.providedBy.find((p) => p.serviceSlug === "aadhaar-update");
+  assert.ok(aadhAddrProv?.howToApplyEn.includes("14 June 2027"));
+
+  // 3. Voter ID: Form 6, 6A, 8, ₹0, voluntary Aadhaar
+  const voterNew = evaluateChecklist("voter-id", { voter_action: "form6_new" });
+  assert.equal(voterNew.governmentFee, 0);
+  assert.ok(evaluateChecklist("voter-id", { voter_action: "form8_shifting" }).scenarioTitleEn.includes("Form 8"));
+  assert.ok(evaluateChecklist("voter-id", { voter_action: "form6a_overseas" }).scenarioTitleEn.includes("Form 6A"));
+
+  // 4. Driving Licence: CMVR Rule 32 central fees + Form 1A for age 40+/transport
+  const dlLL = evaluateChecklist("driving-licence", { dl_stage: "learner_llr", dl_age_category: "age_40_or_transport" });
+  assert.equal(dlLL.governmentFee, 200);
+  assert.ok(dlLL.items.some((i) => i.nameEn.includes("Form 1A")));
+  assert.equal(evaluateChecklist("driving-licence", { dl_stage: "permanent_dl" }).governmentFee, 500);
+
+  // 5. Birth Certificate: 21d free vs delayed & abroad separation, non-misleading feeDisplayEn
+  const birth21 = evaluateChecklist("birth-certificate", { birth_place: "hospital", birth_delay: "within_21_days" });
+  assert.ok(birth21.feeDisplayEn?.includes("21 days"));
+  const birthLate = evaluateChecklist("birth-certificate", { birth_place: "home", birth_delay: "delayed_after_year" });
+  assert.ok(birthLate.items.some((i) => i.nameEn.includes("Magistrate")));
+
+  // 6. State-varying certificates must never display ₹0 Free unconditionally
+  for (const slug of ["income-certificate", "domicile-certificate", "caste-certificate"]) {
+    const res = evaluateChecklist(slug, {});
+    assert.ok(res.feeDisplayEn && res.feeDisplayEn.includes("Varies by State"), `${slug} must display State variance`);
+  }
+
+  // 7. Character Certificate separates Domestic CCTNS (varies) vs Foreign Visa PCC (₹500)
+  const pccDom = evaluateChecklist("character-certificate", { pcc_purpose: "employment" });
+  assert.ok(pccDom.feeDisplayEn?.includes("Varies by State Police"));
+  const pccVisa = evaluateChecklist("character-certificate", { pcc_purpose: "visa_emigration" });
+  assert.equal(pccVisa.governmentFee, 500);
+
+  // 8. Dependency chain prevents self-service recommendations
+  assert.equal(DOCUMENT_REGISTRY["doc-learner-licence"].providedBy.length, 0);
+  assert.equal(DOCUMENT_REGISTRY["doc-paternal-caste-record"].providedBy.length, 0);
+});
